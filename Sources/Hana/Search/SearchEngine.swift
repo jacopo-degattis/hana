@@ -26,6 +26,7 @@ protocol SearchEngine: AnyObject {
 
 /// Quale motore si sta usando.
 enum SearchEngineKind: String, Codable, CaseIterable, Sendable, Identifiable {
+    case brave
     case tavily
     case searxng
 
@@ -33,6 +34,7 @@ enum SearchEngineKind: String, Codable, CaseIterable, Sendable, Identifiable {
 
     var title: String {
         switch self {
+        case .brave: "Brave"
         case .tavily: "Tavily"
         case .searxng: "SearXNG"
         }
@@ -40,6 +42,8 @@ enum SearchEngineKind: String, Codable, CaseIterable, Sendable, Identifiable {
 
     var explanation: String {
         switch self {
+        case .brave:
+            "Non c'è niente da installare: serve solo una chiave gratuita, e il piano copre circa 2.000 ricerche al mese."
         case .tavily:
             "Pensato per i modelli: restituisce già il testo delle pagine, non solo i link. Serve una chiave."
         case .searxng:
@@ -47,7 +51,34 @@ enum SearchEngineKind: String, Codable, CaseIterable, Sendable, Identifiable {
         }
     }
 
-    var requiresKey: Bool { self == .tavily }
+    var requiresKey: Bool { keychainAccount != nil }
+
+    /// Dove si salva la chiave, se questo motore ne vuole una.
+    var keychainAccount: String? {
+        switch self {
+        case .brave: BraveSearchEngine.keychainAccount
+        case .tavily: TavilySearchEngine.keychainAccount
+        case .searxng: nil
+        }
+    }
+
+    /// Il segnaposto del campo della chiave, per far capire che forma ha.
+    var keyPlaceholder: String {
+        switch self {
+        case .brave: "BSA…"
+        case .tavily: "tvly-…"
+        case .searxng: ""
+        }
+    }
+
+    /// Dove si prende la chiave.
+    var keySource: (label: String, url: String)? {
+        switch self {
+        case .brave: ("brave.com/search/api", "https://brave.com/search/api/")
+        case .tavily: ("tavily.com", "https://www.tavily.com")
+        case .searxng: nil
+        }
+    }
 }
 
 /// I guasti possibili di un motore di ricerca.
@@ -130,6 +161,8 @@ extension SearchEngineKind {
     @MainActor
     func makeEngine(settings: SearchSettings, keychain: any SecretStoring) -> any SearchEngine {
         switch self {
+        case .brave:
+            BraveSearchEngine(key: keychain.secret(for: BraveSearchEngine.keychainAccount))
         case .tavily:
             TavilySearchEngine(key: keychain.secret(for: TavilySearchEngine.keychainAccount))
         case .searxng:

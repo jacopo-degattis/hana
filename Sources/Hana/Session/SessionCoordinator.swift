@@ -600,6 +600,33 @@ final class SessionCoordinator {
         }
     }
 
+    /// Cosa dire al modello della ricerca.
+    ///
+    /// Scritto per essere letto da un modello piccolo: dice come si chiama lo
+    /// strumento, quando usarlo, quando no, e cosa fare se non porta niente. Un
+    /// modello che sa di poter cercare inventa molto meno.
+    private static let searchGuidance = """
+    ## Ricerca sul web
+
+    Hai a disposizione lo strumento `web_search`: cerca sul web e ti restituisce \
+    i risultati con titolo, indirizzo e un estratto del contenuto.
+
+    Usalo quando la risposta dipende da qualcosa che non puoi sapere con \
+    certezza: notizie, prezzi, classifiche, versioni di software, eventi recenti, \
+    dati che cambiano nel tempo. In quei casi non rispondere a memoria: cerca.
+
+    Non usarlo per domande a cui sai gia' rispondere, per opinioni, per calcoli o \
+    per riscrivere un testo.
+
+    Dopo aver cercato:
+    - rispondi basandoti sui risultati, e cita l'indirizzo della fonte quando \
+    affermi un fatto che viene da li';
+    - se i risultati non bastano o non sono pertinenti, dillo in una riga invece \
+    di riempire il vuoto con quello che ricordi;
+    - se la ricerca fallisce, dillo e rispondi con quello che sai, segnalando che \
+    non hai potuto verificare.
+    """
+
     /// Gli strumenti da dichiarare al modello, se ha senso dichiararne.
     private func tools(for provider: ProviderConfig) -> [ToolDefinition] {
         guard provider.kind == .openAICompatible,
@@ -633,8 +660,14 @@ final class SessionCoordinator {
     private func messages(for transcript: String, provider: ProviderConfig) -> [ChatMessage] {
         var result: [ChatMessage] = []
 
-        let system = (provider.systemPromptOverride ?? settings.systemPrompt)
+        var system = (provider.systemPromptOverride ?? settings.systemPrompt)
             .trimmingCharacters(in: .whitespacesAndNewlines)
+        // Il modello piccolo, e in particolare quello locale, tende a ignorare
+        // uno strumento di cui non si parla nel prompt: dichiararlo fra i
+        // `tools` non basta.
+        if !tools(for: provider).isEmpty {
+            system += system.isEmpty ? Self.searchGuidance : "\n\n" + Self.searchGuidance
+        }
         if !system.isEmpty {
             result.append(.system(system))
         }

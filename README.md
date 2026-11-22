@@ -147,17 +147,24 @@ storico.
 
 Scheda **Ricerca** delle impostazioni, poi «Permetti al modello di cercare».
 
-| Motore | Cosa serve | Cosa restituisce |
-|---|---|---|
-| **Tavily** | una chiave da tavily.com | il testo delle pagine, già pulito |
-| **SearXNG** | un'istanza tua, anche in locale | titoli e frammenti |
+| Motore | Cosa serve | Limite | Cosa restituisce |
+|---|---|---|---|
+| **Brave** | una chiave gratuita da brave.com/search/api | ~2.000 ricerche/mese | titoli, indirizzi, estratti |
+| **Tavily** | una chiave gratuita da tavily.com | ~1.000 ricerche/mese | il testo delle pagine, già pulito |
+| **SearXNG** | un'istanza tua, anche in locale | quanto vuoi | titoli e frammenti |
 
-Tavily è il più comodo perché restituisce direttamente il contenuto leggibile,
-senza dover scaricare e ripulire l'HTML. SearXNG non chiede niente a nessuno ma
-va tenuto in esecuzione, e la sua istanza deve avere `json` fra i `formats` del
-`settings.yml` — senza, risponde in HTML e Hana non riesce a leggerla.
+**Brave** è il consigliato: non c'è niente da installare, la chiave è gratuita e
+non richiede carta di credito. Quando le ricerche del mese finiscono risponde
+429, Hana lo dice e ricomincia il mese dopo — non addebita nulla.
 
-Per provare senza account:
+Tavily restituisce direttamente il testo leggibile delle pagine, quindi il
+modello lavora su contesto migliore, ma il piano gratuito è più stretto.
+
+SearXNG non chiede niente a nessuno, ma va tenuto in esecuzione, e la sua
+istanza deve avere `json` fra i `formats` del `settings.yml` — senza, risponde
+in HTML e Hana non riesce a leggerla.
+
+Per provare la catena senza chiavi né installazioni:
 
 ```bash
 python3 Scripts/mock_searxng.py 8899
@@ -165,6 +172,15 @@ python3 Scripts/mock_searxng.py 8899
 
 e poi metti `http://127.0.0.1:8899` come indirizzo del motore. Restituisce
 risultati fissi: serve a verificare che la catena funzioni, non a cercare davvero.
+
+### Perché una chiave e non lo scraping
+
+Le ricerche "senza chiave" fatte leggendo i risultati dei motori sono state
+provate tutte e non reggono: DuckDuckGo risponde con un captcha su ogni via
+(pagina HTML, endpoint `lite`, token `vqd`), Mojeek pure, e le istanze pubbliche
+di SearXNG hanno il formato JSON disattivato o rispondono 429. Le librerie che
+sembrano funzionare — `ddgs` e simili — fanno esattamente questo, e funzionano
+solo finché il motore non se ne accorge.
 
 ### Quanto costa aspettare
 

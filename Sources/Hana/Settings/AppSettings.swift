@@ -46,7 +46,7 @@ struct TranscriptionSettings: Codable, Hashable, Sendable {
 /// Se e come Hana cerca sul web.
 struct SearchSettings: Codable, Hashable, Sendable {
     var isEnabled = false
-    var engine: SearchEngineKind = .tavily
+    var engine: SearchEngineKind = .brave
     /// L'indirizzo di un'istanza SearXNG.
     var searxngURL = "http://localhost:8888"
     /// Quanti risultati passare al modello: troppi riempiono il contesto senza
@@ -56,12 +56,11 @@ struct SearchSettings: Codable, Hashable, Sendable {
     /// `true` quando c'e' tutto per provare a cercare.
     func isConfigured(keychain: any SecretStoring) -> Bool {
         guard isEnabled else { return false }
-        switch engine {
-        case .tavily:
-            return keychain.secret(for: TavilySearchEngine.keychainAccount)?.isEmpty == false
-        case .searxng:
-            return !searxngURL.trimmingCharacters(in: .whitespaces).isEmpty
+
+        if let account = engine.keychainAccount {
+            return keychain.secret(for: account)?.isEmpty == false
         }
+        return !searxngURL.trimmingCharacters(in: .whitespaces).isEmpty
     }
 }
 

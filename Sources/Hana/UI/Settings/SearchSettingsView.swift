@@ -5,7 +5,7 @@ struct SearchSettingsView: View {
 
     private let environment = AppEnvironment.shared
 
-    @State private var tavilyKey = ""
+    @State private var apiKey = ""
     @State private var showsKey = false
     @State private var report: ConnectionReport?
     @State private var isTesting = false
@@ -43,7 +43,13 @@ struct SearchSettingsView: View {
             }
         }
         .onAppear {
-            tavilyKey = environment.keychain.secret(for: TavilySearchEngine.keychainAccount) ?? ""
+            loadKey()
+        }
+        .onChange(of: settings.search.engine) { _, _ in
+            // Ogni motore ha la sua chiave: cambiando motore il campo mostra
+            // quella giusta, non quella di prima.
+            loadKey()
+            report = nil
         }
     }
 
@@ -67,17 +73,17 @@ struct SearchSettingsView: View {
             if settings.search.engine.requiresKey {
                 SettingsRow(
                     title: "Chiave API",
-                    subtitle: "Si trova su tavily.com. Resta nel Portachiavi.",
+                    subtitle: keySubtitle,
                     symbolName: "key"
                 ) {
                     HStack(spacing: 6) {
                         if showsKey {
-                            TextField("tvly-…", text: $tavilyKey)
+                            TextField(settings.search.engine.keyPlaceholder, text: $apiKey)
                                 .textFieldStyle(.roundedBorder)
                                 .frame(width: 220)
                                 .font(.system(size: 12, design: .monospaced))
                         } else {
-                            SecureField("tvly-…", text: $tavilyKey)
+                            SecureField(settings.search.engine.keyPlaceholder, text: $apiKey)
                                 .textFieldStyle(.roundedBorder)
                                 .frame(width: 220)
                         }
@@ -88,9 +94,17 @@ struct SearchSettingsView: View {
                             Image(systemName: showsKey ? "eye.slash" : "eye")
                         }
                         .buttonStyle(.borderless)
+
+                        if let source = settings.search.engine.keySource,
+                           let url = URL(string: source.url) {
+                            Link(destination: url) {
+                                Image(systemName: "arrow.up.right.square")
+                            }
+                            .help("Apri \(source.label)")
+                        }
                     }
                 }
-                .onChange(of: tavilyKey) { _, _ in
+                .onChange(of: apiKey) { _, _ in
                     scheduleKeySave()
                 }
             } else {
@@ -151,13 +165,31 @@ struct SearchSettingsView: View {
 
     // MARK: - Logica
 
+    /// La riga sotto il campo: dove si prende la chiave, per questo motore.
+    private var keySubtitle: String {
+        guard let source = environment.settings.search.engine.keySource else {
+            return "Resta nel Portachiavi di macOS."
+        }
+        return "Si prende su \(source.label) ed è gratuita. Resta nel Portachiavi."
+    }
+
+    private func loadKey() {
+        guard let account = environment.settings.search.engine.keychainAccount else {
+            apiKey = ""
+            return
+        }
+        apiKey = environment.keychain.secret(for: account) ?? ""
+    }
+
     private func scheduleKeySave() {
+        guard let account = environment.settings.search.engine.keychainAccount else { return }
+
         keySaveTask?.cancel()
-        let key = tavilyKey
+        let key = apiKey
         keySaveTask = Task {
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled else { return }
-            try? environment.keychain.setSecret(key, for: TavilySearchEngine.keychainAccount)
+            try? environment.keychain.setSecret(key, for: account)
         }
     }
 

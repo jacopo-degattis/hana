@@ -1,0 +1,26 @@
+# Configurazione di SearXNG per Hana.
+#
+# Vive solo su questo Mac: il container ascolta su 127.0.0.1 e non e'
+# raggiungibile dalla rete di casa.
+#
+# La secret_key firma le sessioni del motore. Non protegge niente di
+# sensibile — Hana usa solo l'API JSON, senza sessioni — ma SearXNG la
+# pretende per avviarsi.
+use_default_settings: true
+
+general:
+  instance_name: "Hana"
+
+server:
+  secret_key: "467ce72cb8261becbf1fcc4f8e392aa9ed189345e95c0bb725025510a0e0e065"
+  # Il limitatore bloccherebbe le richieste automatiche di Hana.
+  limiter: false
+  public_instance: false
+
+search:
+  safe_search: 0
+  # Nessun servizio esterno per il completamento automatico.
+  autocomplete: ""
+  formats:
+    - html
+    - json

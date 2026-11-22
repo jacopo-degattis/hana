@@ -18,8 +18,10 @@ nonisolated final class StubURLProtocol: URLProtocol {
     }
 
     private static let lock = NSLock()
-    nonisolated(unsafe) private static var stub: Response?
-    nonisolated(unsafe) private static var captured: [Captured] = []
+    /// Le risposte sono indicizzate per host: due suite che girano in parallelo
+    /// (OpenAI e Brave) non si pestano i piedi.
+    nonisolated(unsafe) private static var stubs: [String: Response] = [:]
+    nonisolated(unsafe) private static var captured: [String: [Captured]] = [:]
 
     /// Una richiesta arrivata al finto server.
     ///
@@ -30,28 +32,33 @@ nonisolated final class StubURLProtocol: URLProtocol {
         var body: Data?
     }
 
-    static func set(_ response: Response) {
+    static func set(host: String = defaultHost, _ response: Response) {
         lock.lock()
-        stub = response
-        captured = []
+        stubs[host] = response
+        captured[host] = []
         lock.unlock()
     }
 
-    static var requests: [Captured] {
+    /// Le richieste arrivate all'host predefinito.
+    static var requests: [Captured] { requests(for: defaultHost) }
+
+    static func requests(for host: String = defaultHost) -> [Captured] {
         lock.lock()
         defer { lock.unlock() }
-        return captured
+        return captured[host] ?? []
     }
 
-    private static func take() -> Response? {
+    static let defaultHost = "example.com"
+
+    private static func take(for host: String) -> Response? {
         lock.lock()
         defer { lock.unlock() }
-        return stub
+        return stubs[host]
     }
 
-    private static func record(_ request: URLRequest, body: Data?) {
+    private static func record(_ request: URLRequest, body: Data?, host: String) {
         lock.lock()
-        captured.append(Captured(request: request, body: body))
+        captured[host, default: []].append(Captured(request: request, body: body))
         lock.unlock()
     }
 
@@ -78,9 +85,10 @@ nonisolated final class StubURLProtocol: URLProtocol {
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
-        Self.record(request, body: Self.readBody(of: request))
+        let host = request.url?.host ?? Self.defaultHost
+        Self.record(request, body: Self.readBody(of: request), host: host)
 
-        guard let stub = Self.take() else {
+        guard let stub = Self.take(for: host) else {
             client?.urlProtocol(self, didFailWithError: URLError(.unsupportedURL))
             return
         }
