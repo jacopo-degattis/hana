@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Hana non usa la sandbox: le serve l'accesso diretto al microfono e al
+	     modello di dettatura locale, e l'app non viene distribuita via App Store.
+	     Questo file esiste per il giorno in cui si passera' a Developer ID +
+	     hardened runtime + notarizzazione: a quel punto va aggiunto
+	     com.apple.security.device.audio-input e va valutata la sandbox. -->
+</dict>
+</plist>
