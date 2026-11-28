@@ -1,5 +1,8 @@
 # Hana
 
+<img width="771" height="645" alt="Screenshot 2026-11-29 at 00 35 52" src="https://github.com/user-attachments/assets/978fa859-bb65-475a-a0b3-e31ccc498f3b" />
+<img width="771" height="152" alt="Screenshot 2026-11-29 at 00 35 19" src="https://github.com/user-attachments/assets/ec2b9aaf-3a88-40a1-9949-19fff47cea0d" />
+
 Un assistente vocale che vive nel notch del Mac.
 
 Premi una scorciatoia, parla, e la risposta compare in una tendina che scende da
@@ -9,6 +12,7 @@ codice copiabile e la possibilità di chiedere un seguito.
 
 Tutto quello che riguarda la voce succede sul Mac. L'unica cosa che esce è il
 testo della richiesta, verso il provider che scegli tu.
+
 
 ---
 
