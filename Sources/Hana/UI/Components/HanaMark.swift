@@ -1,7 +1,7 @@
 import AppKit
 
-/// Il marchio di Hana disegnato con Core Graphics: quattro petali con un foro al
-/// centro. Disegnarlo invece di caricare un PNG significa nessun asset binario
+/// Il marchio di Hana disegnato con Core Graphics: un fiore a otto petali.
+/// Disegnarlo invece di caricare un PNG significa nessun asset binario
 /// nel repository e un'icona nitida a qualunque dimensione.
 enum HanaMark {
 
@@ -54,36 +54,22 @@ enum HanaMark {
     /// Il disegno vero e proprio. Separato perche' lo usano sia l'icona della
     /// barra dei menu sia quella dell'app.
     static func draw(in rect: NSRect, color: NSColor) {
-        let center = NSPoint(x: rect.midX, y: rect.midY)
-        let petalRadius = rect.width * 0.285
-        let petalDistance = rect.width * 0.205
-        let holeRadius = rect.width * 0.105
-
-        let petals = NSBezierPath()
-        for degrees in stride(from: 45.0, to: 360.0, by: 90.0) {
-            let radians = degrees * .pi / 180
-            let petalCenter = NSPoint(
-                x: center.x + cos(radians) * petalDistance,
-                y: center.y + sin(radians) * petalDistance
-            )
-            petals.appendOval(in: NSRect(
-                x: petalCenter.x - petalRadius,
-                y: petalCenter.y - petalRadius,
-                width: petalRadius * 2,
-                height: petalRadius * 2
-            ))
-        }
-
-        let hole = NSBezierPath(ovalIn: NSRect(
-            x: center.x - holeRadius,
-            y: center.y - holeRadius,
-            width: holeRadius * 2,
-            height: holeRadius * 2
-        ))
-
-        petals.append(hole)
-        petals.windingRule = .evenOdd
+        let side = min(rect.width, rect.height)
         color.setFill()
-        petals.fill()
+        for degrees in stride(from: 0.0, to: 360.0, by: 45.0) {
+            let petal = NSBezierPath(ovalIn: NSRect(
+                x: -side * 0.09, y: side * 0.12,
+                width: side * 0.18, height: side * 0.34
+            ))
+            let transform = AffineTransform(translationByX: rect.midX, byY: rect.midY)
+            var rotation = transform
+            rotation.rotate(byDegrees: degrees)
+            petal.transform(using: rotation)
+            petal.fill()
+        }
+        NSBezierPath(ovalIn: NSRect(
+            x: rect.midX - side * 0.14, y: rect.midY - side * 0.14,
+            width: side * 0.28, height: side * 0.28
+        )).fill()
     }
 }

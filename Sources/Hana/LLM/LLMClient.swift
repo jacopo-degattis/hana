@@ -56,6 +56,8 @@ nonisolated struct LLMRequest: Sendable {
     var maxTokens: Int?
     /// Header aggiuntivi per provider che ne vogliono di propri.
     var extraHeaders: [String: String]
+    /// Identificativo stabile per i turni della stessa conversazione.
+    var conversationID: UUID
     /// Strumenti che il modello puo' chiedere di usare. Vuoto: nessuno.
     var tools: [ToolDefinition]
 
@@ -65,6 +67,7 @@ nonisolated struct LLMRequest: Sendable {
         temperature: Double = 0.7,
         maxTokens: Int? = nil,
         extraHeaders: [String: String] = [:],
+        conversationID: UUID = UUID(),
         tools: [ToolDefinition] = []
     ) {
         self.messages = messages
@@ -72,6 +75,7 @@ nonisolated struct LLMRequest: Sendable {
         self.temperature = temperature
         self.maxTokens = maxTokens
         self.extraHeaders = extraHeaders
+        self.conversationID = conversationID
         self.tools = tools
     }
 }

@@ -20,7 +20,7 @@ enum IconBuilder {
     }
 
     /// Le dimensioni che servono a un `.icns` completo.
-    private static let sizes: [Int] = [16, 32, 64, 128, 256, 512, 1024]
+    private static let sizes: [Int] = [16, 32, 128, 256, 512]
 
     static func run(outputPath: String) {
         print("── Icona di Hana ───────────────────────────────────────")
@@ -41,9 +41,8 @@ enum IconBuilder {
                 // `iconutil` vuole nomi precisi: le dimensioni "1x" e "2x" di
                 // ogni taglia, e i file piu' piccoli devono esistere tutti.
                 try data.write(to: iconset.appendingPathComponent("icon_\(size)x\(size).png"))
-                if size <= 512 {
-                    try data.write(to: iconset.appendingPathComponent("icon_\(size)x\(size)@2x.png"))
-                }
+                guard let retinaData = pngData(from: render(size: size * 2)) else { throw Failure.render }
+                try retinaData.write(to: iconset.appendingPathComponent("icon_\(size)x\(size)@2x.png"))
                 print("  \(size)×\(size)")
             }
 
@@ -131,30 +130,11 @@ enum IconBuilder {
 
         let shape = NSBezierPath(roundedRect: background, xRadius: radius, yRadius: radius)
 
-        NSGraphicsContext.saveGraphicsState()
-        shape.addClip()
+        NSColor.white.setFill()
+        shape.fill()
 
-        let gradient = NSGradient(colors: [
-            NSColor(srgbRed: 0.20, green: 0.13, blue: 0.42, alpha: 1),
-            NSColor(srgbRed: 0.55, green: 0.20, blue: 0.52, alpha: 1),
-            NSColor(srgbRed: 1.00, green: 0.42, blue: 0.36, alpha: 1),
-        ])
-        gradient?.draw(in: background, angle: -55)
-
-        // Un riflesso tenue in alto, per non lasciare il fondo piatto.
-        let highlight = NSBezierPath(ovalIn: NSRect(
-            x: background.minX - background.width * 0.3,
-            y: background.midY,
-            width: background.width * 1.6,
-            height: background.height * 1.1
-        ))
-        NSColor(white: 1, alpha: 0.10).setFill()
-        highlight.fill()
-
-        NSGraphicsContext.restoreGraphicsState()
-
-        // Il marchio, in bianco, al centro.
-        let markSide = side * 0.52
+        // Il fiore nero, centrato sul fondo bianco.
+        let markSide = side * 0.62
         let markRect = NSRect(
             x: rect.midX - markSide / 2,
             y: rect.midY - markSide / 2,
@@ -162,14 +142,7 @@ enum IconBuilder {
             height: markSide
         )
 
-        NSGraphicsContext.saveGraphicsState()
-        let shadow = NSShadow()
-        shadow.shadowColor = NSColor(white: 0, alpha: 0.28)
-        shadow.shadowBlurRadius = side * 0.02
-        shadow.shadowOffset = NSSize(width: 0, height: -side * 0.008)
-        shadow.set()
-        HanaMark.draw(in: markRect, color: .white)
-        NSGraphicsContext.restoreGraphicsState()
+        HanaMark.draw(in: markRect, color: .black)
     }
 
     private static func pngData(from image: NSImage) -> Data? {

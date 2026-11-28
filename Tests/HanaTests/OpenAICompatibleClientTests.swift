@@ -416,4 +416,29 @@ struct OpenAICompatibleClientTests {
         let captured = try #require(StubURLProtocol.requests.first)
         #expect(captured.request.value(forHTTPHeaderField: "X-Title") == "Hana")
     }
+
+    @Test("OpenCode Go identifica Hana e conserva la sessione tra richieste")
+    func openCodeSessionHeaders() async throws {
+        StubURLProtocol.set(host: "opencode.ai", .init(chunks: sse([contentChunk("ok")])))
+        var provider = ProviderConfig(preset: try #require(ProviderPreset.preset(id: "opencode")))
+        // Anche un preset OpenAI con indirizzo Go deve inviare gli header.
+        provider.presetID = "openai"
+        let keychain = InMemorySecretStore()
+        try keychain.setSecret("test-key", for: provider.keychainAccount)
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [StubURLProtocol.self]
+        let client = OpenAICompatibleClient(provider: provider, keychain: keychain, session: URLSession(configuration: configuration))
+        let conversationID = UUID()
+        let request = LLMRequest(messages: [.user("ciao")], model: provider.model, conversationID: conversationID)
+        for _ in 0..<2 {
+            for try await _ in client.stream(request) {}
+        }
+        let captured = StubURLProtocol.requests(for: "opencode.ai")
+        #expect(captured.count == 2)
+        for item in captured {
+            #expect(item.request.value(forHTTPHeaderField: "x-opencode-session") == conversationID.uuidString)
+            #expect(item.request.value(forHTTPHeaderField: "User-Agent") == "Hana/1.0")
+            #expect(item.request.url?.path == "/inference/go/openai/v1/chat/completions")
+        }
+    }
 }

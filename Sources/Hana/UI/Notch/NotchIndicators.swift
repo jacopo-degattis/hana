@@ -49,11 +49,18 @@ struct ThinkingIndicator: View {
     var variant: Variant
 
     var body: some View {
-        switch variant {
-        case .ring:
-            ring
-        case .dots:
-            dots
+        if Motion.reduceMotion {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Theme.Status.processing)
+                .frame(width: 14, height: 14)
+        } else {
+            switch variant {
+            case .ring:
+                ring
+            case .dots:
+                dots
+            }
         }
     }
 

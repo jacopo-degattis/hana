@@ -38,7 +38,9 @@ dell'app passa da `make`.
 
 ## Come si avvia
 
-Hana è un'app **agente**: non compare nel Dock e non ha una barra dei menu. Si
+Hana è un'app **agente**: normalmente non compare nel Dock. Quando apri una
+finestra come le impostazioni, compare nel Dock e nello switcher delle app finché
+non chiudi tutte le finestre. Si
 riconosce da un'icona nella barra dei menu — un fiorellino a quattro petali — e
 si usa quasi solo con la scorciatoia.
 
@@ -53,8 +55,7 @@ Quattro modi per avviarla:
 
 Una volta avviata, il punto di accesso è l'icona nella barra dei menu:
 
-- **click sinistro**: mostra o nasconde la tendina
-- **click destro**: nuovo ascolto, storico, impostazioni, guida, esci
+- **click sinistro o destro**: apre il menu con nuovo ascolto, tendina, storico, impostazioni, guida ed esci
 
 Per non doverla più avviare a mano, attiva **Apri Hana all'accesso** nella
 scheda Generale delle impostazioni. L'elemento di login punta all'app in
@@ -108,6 +109,7 @@ Hana parla il dialetto di OpenAI, quindi funziona con chiunque lo parli:
 | Provider | Indirizzo | Chiave |
 |---|---|---|
 | OpenRouter | `https://openrouter.ai/api/v1` | sì |
+| OpenCode Go | `https://opencode.ai/inference/go/openai/v1` | sì |
 | OpenAI | `https://api.openai.com/v1` | sì |
 | Groq | `https://api.groq.com/openai/v1` | sì |
 | DeepSeek | `https://api.deepseek.com/v1` | sì |
@@ -120,6 +122,10 @@ Hana parla il dialetto di OpenAI, quindi funziona con chiunque lo parli:
 Nella scheda **Provider** trovi il pulsante **Verifica connessione**: contatta
 davvero il provider e dice cosa non va — chiave non valida, host irraggiungibile,
 server locale spento, modello inesistente — con un suggerimento su cosa fare.
+
+Per OpenCode Go servono un abbonamento Go e una chiave OpenCode Console.
+OpenCode descrive Go come un servizio destinato ad agenti di programmazione:
+le richieste di un assistente generico come Hana potrebbero non essere accettate.
 
 La chiave API sta nel Portachiavi di macOS. Non finisce in `UserDefaults`, nei
 log o nello storico esportato.
@@ -219,10 +225,10 @@ prima di contare una pausa: così una riflessione non fa partire la richiesta a 
         └──────────────────────────────────────────┘
 ```
 
-- **Ala sinistra**: la waveform che si muove con la tua voce.
+- **Ala sinistra**: la waveform discreta che si muove con la tua voce.
 - **Ala destra**: l'anello che gira mentre il modello pensa, i puntini mentre scrive.
-- **Tendina**: si stringe su una risposta di due righe, cresce su una lunga.
-- **Aprendola**: il notch si allarga fino a coprirla, e insieme formano una sola forma.
+- **Tendina**: usa una superficie grafite con materiale macOS, si stringe sulle risposte brevi e si espande per leggere quelle lunghe.
+- **Aprendola**: la tendina diventa un pannello di lettura più ampio, mantenendo il notch discreto. Chi preferisce l'effetto continuo può attivare «Unisci la tendina al notch» nelle impostazioni Aspetto.
 
 Le ali non ricevono mai un click: quelli continuano ad arrivare alla barra dei
 menu. Solo la tendina, che sta sotto, è interattiva.
@@ -234,7 +240,7 @@ menu. Solo la tendina, che sta sotto, è interattiva.
 | `Esc` | Riduce la tendina, o la scarta (funziona quando la tendina ha il fuoco) |
 | Click fuori | Scarta la tendina, quando la risposta è completa |
 | Click sopra | Apre la tendina |
-| Click sull'icona nella barra dei menu | Mostra o nasconde la tendina |
+| Click sull'icona nella barra dei menu | Apre il menu di Hana |
 | Click destro sull'icona | Menu: nuova richiesta, storico, impostazioni |
 | `⌘V` / `⌘C` / `⌘A` | Nei campi delle impostazioni, come in qualunque app |
 

@@ -192,12 +192,12 @@ struct ProviderSettingsView: View {
                 SettingsRow(title: "Chiave API", symbolName: "key") {
                     HStack(spacing: 6) {
                         if showsKey {
-                            TextField("sk-…", text: $apiKey)
+                            TextField("sk-…", text: keyBinding(for: provider))
                                 .textFieldStyle(.roundedBorder)
                                 .frame(width: 220)
                                 .font(.system(size: 12, design: .monospaced))
                         } else {
-                            SecureField("sk-…", text: $apiKey)
+                            SecureField("sk-…", text: keyBinding(for: provider))
                                 .textFieldStyle(.roundedBorder)
                                 .frame(width: 220)
                         }
@@ -210,9 +210,6 @@ struct ProviderSettingsView: View {
                         .buttonStyle(.borderless)
                         .help(showsKey ? "Nascondi" : "Mostra")
                     }
-                }
-                .onChange(of: apiKey) { _, _ in
-                    scheduleKeySave(provider: provider)
                 }
             }
         }
@@ -381,6 +378,13 @@ struct ProviderSettingsView: View {
         guard let index = selectedIndex else { return }
         let provider = environment.settings.providers[index]
         apiKey = environment.keychain.secret(for: provider.keychainAccount) ?? ""
+    }
+
+    private func keyBinding(for provider: ProviderConfig) -> Binding<String> {
+        Binding(get: { apiKey }, set: { value in
+            apiKey = value
+            scheduleKeySave(provider: provider)
+        })
     }
 
     /// Salva la chiave poco dopo l'ultima digitazione, invece che a ogni tasto.

@@ -200,7 +200,6 @@ enum UIRenderProbe {
                     session: session,
                     notchWidth: notchWidth,
                     wingWidth: Theme.Metrics.wingWidth,
-                    hasPhysicalNotch: true,
                     bottomRadius: attached ? 0 : Theme.Metrics.notchCornerRadius,
                     showsIdleDot: settings.behavior.showIdleDot
                 )

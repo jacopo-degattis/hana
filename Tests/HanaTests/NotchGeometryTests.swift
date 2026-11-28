@@ -61,6 +61,14 @@ struct NotchGeometryTests {
         #expect(wings.midX == geometry.centerX)
     }
 
+    @Test("La tendina si adatta alla larghezza dello schermo")
+    func drawerWidthFitsSmallDisplays() {
+        let geometry = makeGeometry(screenWidth: 400)
+        #expect(geometry.fittingDrawerWidth(520) == 368)
+        #expect(geometry.fittingDrawerWidth(300) == 300)
+        #expect(geometry.fittingDrawerWidth(-10) == 1)
+    }
+
     @Test("La tendina attaccata tocca la barra dei menu")
     func flushDrawerTouchesMenuBar() {
         let geometry = makeGeometry()

@@ -41,10 +41,8 @@ printf 'APPL????' > "$APP/Contents/PkgInfo"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD_NUMBER/" \
     "$ROOT/Resources/Info.plist" > "$APP/Contents/Info.plist"
 
-if [ ! -f "$ROOT/build/AppIcon.icns" ]; then
-    echo "==> Genero l'icona"
-    "$BIN" --make-icon "$ROOT/build/AppIcon.icns" > /dev/null
-fi
+echo "==> Genero l'icona"
+"$BIN" --make-icon "$ROOT/build/AppIcon.icns" > /dev/null
 
 if [ -f "$ROOT/build/AppIcon.icns" ]; then
     cp "$ROOT/build/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"

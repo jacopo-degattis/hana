@@ -85,8 +85,19 @@ struct ProviderConfig: Codable, Hashable, Identifiable, Sendable {
         Self.endpoint(base: baseURL, path: "chat/completions")
     }
 
+    /// Riconosce Go anche quando l'utente ha configurato un preset OpenAI.
+    var isOpenCodeGo: Bool {
+        guard let url = chatCompletionsURL, url.scheme?.lowercased() == "https",
+              url.host?.lowercased() == "opencode.ai" else { return false }
+        let path = url.path.lowercased()
+        return path.hasPrefix("/inference/go/") || path.hasPrefix("/zen/go/")
+    }
+
     var modelsURL: URL? {
-        Self.endpoint(base: baseURL, path: "models")
+        if isOpenCodeGo, chatCompletionsURL?.path.lowercased().hasPrefix("/inference/go/") == true {
+            return URL(string: "https://opencode.ai/inference/go/v1/models")
+        }
+        return Self.endpoint(base: baseURL, path: "models")
     }
 
     /// Unisce base e percorso senza duplicare `/v1` e senza perdere il percorso

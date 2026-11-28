@@ -22,12 +22,8 @@ struct WingsCapsule: View {
     }
 
     var body: some View {
-        shape
-            .fill(fill)
-            // Un bordo appena percettibile. Serve su uno sfondo scuro, dove il
-            // nero della capsula e il nero della barra dei menu sono quasi
-            // identici: senza, si vedrebbero galleggiare solo le icone.
-            .overlay(shape.strokeBorder(Theme.Notch.hairline, lineWidth: 0.5))
+        // La capsula e' un'estensione del notch, non una card con un bordo.
+        shape.fill(fill)
     }
 }
 
@@ -37,8 +33,6 @@ struct NotchWingsView: View {
     let session: SessionCoordinator
     let notchWidth: CGFloat
     let wingWidth: CGFloat
-    /// Se `false` (monitor esterno, Mac senza notch) non c'e' nulla da lasciare scoperto.
-    let hasPhysicalNotch: Bool
     let bottomRadius: CGFloat
     let showsIdleDot: Bool
 
@@ -50,9 +44,9 @@ struct NotchWingsView: View {
             leftWing
                 .frame(width: wingWidth)
 
-            // Lo spazio del notch fisico: qui non si disegna nulla, perche' li'
-            // c'e' la fotocamera.
-            if hasPhysicalNotch {
+            // Riserva il centro anche quando il notch e' virtuale, altrimenti
+            // le icone si ammassano in mezzo alla capsula anziche' ai lati.
+            if notchWidth > 0 {
                 Color.clear.frame(width: notchWidth)
             }
 
@@ -64,14 +58,6 @@ struct NotchWingsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(WingsCapsule(bottomRadius: bottomRadius))
-        .overlay(alignment: .bottom) {
-            // Una riga tenue stacca la capsula dalla barra dei menu sotto,
-            // altrimenti il nero sembra un buco.
-            Rectangle()
-                .fill(Theme.Notch.hairline)
-                .frame(height: 0.5)
-                .opacity(bottomRadius > 0 ? 1 : 0)
-        }
     }
 
     @ViewBuilder
@@ -143,9 +129,12 @@ struct PulsingDot: View {
         Circle()
             .fill(color)
             .frame(width: 5, height: 5)
-            .scaleEffect(isLarge ? 1.35 : 0.8)
-            .opacity(isLarge ? 0.5 : 1)
-            .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: isLarge)
-            .onAppear { isLarge = true }
+            .scaleEffect(Motion.reduceMotion ? 1 : (isLarge ? 1.25 : 0.85))
+            .opacity(Motion.reduceMotion ? 1 : (isLarge ? 0.55 : 1))
+            .animation(
+                Motion.reduceMotion ? nil : .easeInOut(duration: 1.1).repeatForever(autoreverses: true),
+                value: isLarge
+            )
+            .onAppear { if !Motion.reduceMotion { isLarge = true } }
     }
 }

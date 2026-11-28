@@ -66,6 +66,29 @@ struct ProviderConfigTests {
         #expect(provider.extraHeaders["X-Title"] == "Hana")
     }
 
+    @Test("OpenCode usa l'endpoint compatibile con Chat Completions")
+    func openCodePreset() throws {
+        let preset = try #require(ProviderPreset.preset(id: "opencode"))
+        let provider = ProviderConfig(preset: preset)
+        #expect(provider.requiresKey)
+        #expect(provider.model == "glm-5.3-flash")
+        #expect(provider.chatCompletionsURL?.absoluteString == "https://opencode.ai/inference/go/openai/v1/chat/completions")
+        #expect(provider.modelsURL?.absoluteString == "https://opencode.ai/inference/go/v1/models")
+    }
+
+    @Test("OpenCode Go viene riconosciuto dall'indirizzo, non dal nome del preset")
+    func openCodeGoByURL() {
+        var provider = ProviderConfig(name: "OpenAI", presetID: "openai", baseURL: "https://opencode.ai/inference/go/openai/v1/", model: "test")
+        #expect(provider.isOpenCodeGo)
+        #expect(provider.modelsURL?.absoluteString == "https://opencode.ai/inference/go/v1/models")
+        provider.baseURL = "https://opencode.ai/zen/go/v1"
+        #expect(provider.isOpenCodeGo)
+        provider.baseURL = "https://opencode.ai.example.com/inference/go/openai/v1"
+        #expect(!provider.isOpenCodeGo)
+        provider.baseURL = "https://opencode.ai/inference/openai/v1"
+        #expect(!provider.isOpenCodeGo)
+    }
+
     @Test("I provider locali non chiedono la chiave")
     func localProvidersNeedNoKey() {
         #expect(!ProviderConfig(preset: ProviderPreset.preset(id: "ollama")!).requiresKey)
@@ -93,6 +116,24 @@ struct ProviderConfigTests {
 
 @Suite("Scelta dei modelli nel provider")
 struct ProviderModelTests {
+
+    @Test("La configurazione Zen precedente passa a Go senza perdere identità e modello")
+    func migratesOpenCode() {
+        let defaults = UserDefaults(suiteName: "com.hana.tests.\(UUID().uuidString)")!
+        let store = PreferencesStore(defaults: defaults)
+        var old = ProviderConfig(preset: ProviderPreset.preset(id: "opencode")!)
+        old.name = "OpenCode Zen"
+        old.baseURL = "https://opencode.ai/inference/openai/v1"
+        old.model = "kimi-k3"
+        store.write([old], key: "providers")
+        store.write(old.id, key: "activeProviderID")
+        let settings = AppSettings(store: store)
+        #expect(settings.activeProvider.id == old.id)
+        #expect(settings.activeProvider.name == "OpenCode Go")
+        #expect(settings.activeProvider.model == "kimi-k3")
+        #expect(settings.activeProvider.baseURL == "https://opencode.ai/inference/go/openai/v1")
+        #expect(store.read([ProviderConfig].self, key: "providers") == settings.providers)
+    }
 
     private func settings() -> AppSettings {
         // Un dominio separato per non sporcare le preferenze vere.

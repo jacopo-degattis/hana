@@ -11,7 +11,7 @@ final class MenuBarController {
     private let statusItem: NSStatusItem
     private let settings: AppSettings
 
-    /// Click sinistro: mostra o nasconde la tendina.
+    /// Comando del menu per mostrare o nascondere la tendina.
     var onToggleDrawer: (() -> Void)?
     /// "Nuova richiesta": avvia una sessione come farebbe la scorciatoia.
     var onNewRequest: (() -> Void)?
@@ -89,14 +89,7 @@ final class MenuBarController {
     // MARK: - Click
 
     @objc private func handleClick() {
-        let isRightClick = NSApp.currentEvent?.type == .rightMouseUp
-            || NSApp.currentEvent?.modifierFlags.contains(.control) == true
-
-        if isRightClick {
-            showMenu()
-        } else {
-            onToggleDrawer?()
-        }
+        showMenu()
     }
 
     private func showMenu() {
@@ -166,7 +159,10 @@ final class MenuBarController {
 
     @objc private func newRequest() { onNewRequest?() }
     @objc private func toggleDrawer() { onToggleDrawer?() }
-    @objc private func openSettings() { onOpenSettings?() }
+    @objc private func openSettings() {
+        // Aspetta che il menu finisca di chiudersi prima di attivare Hana.
+        DispatchQueue.main.async { [weak self] in self?.onOpenSettings?() }
+    }
     @objc private func openHistory() { onOpenHistory?() }
     @objc private func showOnboarding() { onShowOnboarding?() }
     @objc private func quit() { onQuit?() }

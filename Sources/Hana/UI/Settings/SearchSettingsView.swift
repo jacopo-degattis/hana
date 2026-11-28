@@ -78,12 +78,12 @@ struct SearchSettingsView: View {
                 ) {
                     HStack(spacing: 6) {
                         if showsKey {
-                            TextField(settings.search.engine.keyPlaceholder, text: $apiKey)
+                            TextField(settings.search.engine.keyPlaceholder, text: keyBinding)
                                 .textFieldStyle(.roundedBorder)
                                 .frame(width: 220)
                                 .font(.system(size: 12, design: .monospaced))
                         } else {
-                            SecureField(settings.search.engine.keyPlaceholder, text: $apiKey)
+                            SecureField(settings.search.engine.keyPlaceholder, text: keyBinding)
                                 .textFieldStyle(.roundedBorder)
                                 .frame(width: 220)
                         }
@@ -103,9 +103,6 @@ struct SearchSettingsView: View {
                             .help("Apri \(source.label)")
                         }
                     }
-                }
-                .onChange(of: apiKey) { _, _ in
-                    scheduleKeySave()
                 }
             } else {
                 SettingsRow(
@@ -179,6 +176,13 @@ struct SearchSettingsView: View {
             return
         }
         apiKey = environment.keychain.secret(for: account) ?? ""
+    }
+
+    private var keyBinding: Binding<String> {
+        Binding(get: { apiKey }, set: { value in
+            apiKey = value
+            scheduleKeySave()
+        })
     }
 
     private func scheduleKeySave() {

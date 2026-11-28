@@ -139,6 +139,10 @@ final class OpenAICompatibleClient: LLMClient {
         for (name, value) in request.extraHeaders {
             urlRequest.setValue(value, forHTTPHeaderField: name)
         }
+        if provider.isOpenCodeGo {
+            urlRequest.setValue("Hana/1.0", forHTTPHeaderField: "User-Agent")
+            urlRequest.setValue(request.conversationID.uuidString, forHTTPHeaderField: "x-opencode-session")
+        }
 
         urlRequest.httpBody = try JSONEncoder().encode(OpenAIPayload.ChatRequest(request: request))
         return urlRequest
@@ -188,6 +192,12 @@ final class OpenAICompatibleClient: LLMClient {
 
         let started = Date()
         do {
+            if provider.isOpenCodeGo {
+                let request = LLMRequest(messages: [.user("Rispondi con OK.")], model: provider.model, maxTokens: 32)
+                for try await _ in stream(request) {}
+                let latency = Date().timeIntervalSince(started)
+                return .success("Connessione riuscita", detail: String(format: "Il modello ha risposto in %.0f ms", latency * 1000), latency: latency, modelCount: nil)
+            }
             let models = try await listModels()
             let latency = Date().timeIntervalSince(started)
             let detail = String(format: "Risposta in %.0f ms · %d modelli disponibili", latency * 1000, models.count)

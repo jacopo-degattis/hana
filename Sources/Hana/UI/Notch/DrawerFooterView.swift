@@ -39,9 +39,10 @@ struct DrawerFooterView: View {
                 .onSubmit(send)
 
             if !draft.isEmpty {
-                HeaderButton(symbolName: "arrow.up.circle.fill", help: "Invia il seguito") {
+                HeaderButton(symbolName: "arrow.up", help: "Invia il seguito") {
                     send()
                 }
+                .disabled(session.phase.isBusy)
             }
         }
         .padding(.horizontal, 10)
@@ -69,6 +70,7 @@ struct DrawerFooterView: View {
             FooterButton(symbolName: "mic", title: "Nuova", help: "Avvia una nuova richiesta a voce") {
                 actions.newRequest()
             }
+            .disabled(session.phase.isBusy)
             FooterButton(symbolName: "doc.on.doc", title: "Copia", help: "Copia la risposta") {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(session.answer, forType: .string)
@@ -91,7 +93,7 @@ struct DrawerFooterView: View {
 
     private func send() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
+        guard !text.isEmpty, !session.phase.isBusy else { return }
         draft = ""
         actions.submitFollowUp(text)
     }

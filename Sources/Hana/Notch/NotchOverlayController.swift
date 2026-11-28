@@ -34,7 +34,9 @@ final class NotchOverlayController {
     /// cambiano, non si tocca niente.
     private var lastWingsWidth: CGFloat = 0
     private var lastDrawerWidth: CGFloat = 0
-    private var lastAttached = false
+    private var lastWingsAttached = false
+    private var lastDrawerAttached = false
+    private var lastWingsGeometry: NotchGeometry?
 
     init(settings: AppSettings, session: SessionCoordinator) {
         self.settings = settings
@@ -71,6 +73,7 @@ final class NotchOverlayController {
 
     func expand() {
         guard session.phase.showsDrawer, !ui.isDismissed else { return }
+        cancelAutoDismiss()
         ui.expand()
         layout(animated: true)
         activateDrawerIfNeeded()
@@ -79,15 +82,22 @@ final class NotchOverlayController {
     func collapse() {
         ui.collapse()
         layout(animated: true)
+        if !session.phase.isBusy, session.phase.showsDrawer {
+            scheduleAutoDismissIfNeeded()
+        }
     }
 
-    /// Scarta la tendina. Durante una sessione attiva non fa nulla: si annulla
-    /// con `cancel`, che e' un'altra intenzione.
+    /// La X chiude sempre: durante un'elaborazione interrompe anche la sessione.
     func dismiss() {
-        guard !session.phase.isBusy else { return }
+        cancelAutoDismiss()
         ui.markDismissed()
-        session.dismiss()
+        if session.phase.isBusy {
+            session.cancel()
+        } else {
+            session.dismiss()
+        }
         layout(animated: true)
+        updateOutsideClickMonitor()
     }
 
     /// Click sull'icona della barra dei menu: se c'e' qualcosa da mostrare la fa
@@ -102,16 +112,26 @@ final class NotchOverlayController {
     }
 
     func refreshContent() {
+        // Alcune preferenze (come il pallino a riposo) sono passate come
+        // argomenti alle viste: ricostruirle evita valori vecchi in memoria.
+        refreshScreen()
+        lastWingsWidth = -1
+        lastDrawerWidth = -1
         layout(animated: false)
+        updateOutsideClickMonitor()
     }
 
     // MARK: - Fasi
 
     private func phaseDidChange(_ phase: SessionPhase) {
         if phase.isBusy {
-            // Una sessione nuova azzera lo scarto: se l'utente aveva chiuso la
-            // tendina, la prossima richiesta la fa ricomparire.
-            ui.beginNewSession()
+            // Solo una nuova acquisizione riparte compatta. I passaggi successivi
+            // (finalizzazione -> attesa -> streaming) mantengono l'espansione.
+            if case .preparing = phase {
+                ui.beginNewSession()
+            } else if ui.isDismissed {
+                ui.beginNewSession()
+            }
             cancelAutoDismiss()
         }
 
@@ -149,9 +169,12 @@ final class NotchOverlayController {
 
         let drawerVisible = session.phase.showsDrawer && !ui.isDismissed
         let widen = settings.appearance.widenWingsOnExpand
-        let drawerWidth = ui.isExpanded
+        let preferredWidth = ui.isExpanded
             ? settings.appearance.expandedWidth
             : settings.appearance.peekWidth
+        // Un monitor esterno piccolo o una risoluzione scalata non devono
+        // lasciare la finestra parzialmente fuori dallo schermo.
+        let drawerWidth = geometry.fittingDrawerWidth(preferredWidth)
 
         // La capsula in alto si allarga fino a coprire la tendina solo quando la
         // tendina e' aperta: e' quello che crea l'illusione del notch che si apre.
@@ -172,9 +195,13 @@ final class NotchOverlayController {
         }
 
         if drawerVisible {
-            let height = ui.isExpanded
-                ? min(settings.appearance.maxExpandedHeight, geometry.availableDrawerHeight())
-                : peekHeight()
+            let availableHeight = geometry.availableDrawerHeight(
+                bottomInset: 24 + (attached ? 0 : Theme.Metrics.drawerGap)
+            )
+            let preferredHeight = ui.isExpanded
+                ? settings.appearance.maxExpandedHeight
+                : peekHeight(width: drawerWidth)
+            let height = max(1, min(preferredHeight, availableHeight))
             updateDrawer(
                 geometry: geometry,
                 width: drawerWidth,
@@ -196,14 +223,15 @@ final class NotchOverlayController {
         let panel = wingsPanel ?? makeWingsPanel()
         wingsPanel = panel
 
-        if width != lastWingsWidth || attached != lastAttached {
+        if width != lastWingsWidth || attached != lastWingsAttached || geometry != lastWingsGeometry {
             wingsHost?.rootView = AnyView(makeWingsView(
                 geometry: geometry,
                 wingsWidth: width,
                 attached: attached
             ))
             lastWingsWidth = width
-            lastAttached = attached
+            lastWingsAttached = attached
+            lastWingsGeometry = geometry
         }
 
         setFrame(geometry.wingsFrame(width: width), on: panel, animated: animated)
@@ -222,9 +250,10 @@ final class NotchOverlayController {
         let panel = drawerPanel ?? makeDrawerPanel()
         drawerPanel = panel
 
-        if width != lastDrawerWidth || attached != lastAttached {
+        if width != lastDrawerWidth || attached != lastDrawerAttached {
             drawerHost?.rootView = AnyView(makeDrawerView(attachedToCapsule: attached))
             lastDrawerWidth = width
+            lastDrawerAttached = attached
         }
 
         let frame = geometry.drawerFrame(
@@ -307,7 +336,6 @@ final class NotchOverlayController {
             session: session,
             notchWidth: geometry.notchWidth,
             wingWidth: Theme.Metrics.wingWidth,
-            hasPhysicalNotch: geometry.hasPhysicalNotch,
             bottomRadius: geometry.capsuleCornerRadii(drawerAttached: attached).bottom,
             showsIdleDot: settings.behavior.showIdleDot
         )
@@ -358,9 +386,9 @@ final class NotchOverlayController {
     /// Si misura il testo con lo stesso corpo e la stessa spaziatura che usa
     /// SwiftUI: cosi' la scheda si stringe su una risposta di due righe invece di
     /// restare vuota per meta'.
-    private func peekHeight() -> CGFloat {
-        let contentWidth = settings.appearance.peekWidth - Theme.Metrics.drawerPadding * 2
-        let chrome: CGFloat = 36 + 1 + 10 + 12 // intestazione, separatore, margini
+    private func peekHeight(width: CGFloat) -> CGFloat {
+        let contentWidth = width - Theme.Metrics.drawerPadding * 2
+        let chrome: CGFloat = 40 + 0.5 + 10 + 12 // intestazione, separatore, margini
         let lineLimit = settings.appearance.peekLineLimit
 
         switch session.phase {
@@ -453,6 +481,10 @@ final class NotchOverlayController {
             let keyCode = event.keyCode
             let handled = MainActor.assumeIsolated { () -> Bool in
                 guard keyCode == 53, let self else { return false } // Esc
+                // Non intercettare Esc nelle impostazioni o in altre app:
+                // questo monitor locale rimane installato per tutta la vita di Hana.
+                guard let panel = self.drawerPanel, panel.isVisible,
+                      panel.isKeyWindow, !self.ui.isDismissed else { return false }
                 if self.ui.isExpanded {
                     self.collapse()
                 } else {
@@ -479,8 +511,15 @@ final class NotchOverlayController {
         let delay = settings.appearance.autoDismissDelay
         autoDismissTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(delay))
+            while !Task.isCancelled {
+                guard let self else { return }
+                if self.ui.isExpanded { return }
+                if !self.ui.isHovering { break }
+                // Il timer non si perde se scade mentre il cursore e' sopra
+                // la risposta: chiude quando l'utente smette di leggerla.
+                try? await Task.sleep(for: .seconds(1))
+            }
             guard !Task.isCancelled, let self else { return }
-            guard !self.ui.isHovering, !self.ui.isExpanded else { return }
             self.dismiss()
         }
     }
@@ -506,6 +545,7 @@ final class NotchOverlayController {
         // non e' piu' quello giusto.
         lastWingsWidth = 0
         lastDrawerWidth = 0
+        lastWingsGeometry = nil
         layout(animated: false)
     }
 

@@ -53,9 +53,9 @@ struct AppearanceSettingsView: View {
 
             SettingsCard(
                 title: "Comportamento",
-                footnote: "Il notch si allarga solo quando apri la tendina: mentre ascolti restano soltanto le due ali ai lati della fotocamera."
+                footnote: "Per un aspetto più sobrio lascia disattivato l'allargamento: la tendina resta separata dal notch, senza coprire la barra dei menu."
             ) {
-                Toggle("Allarga il notch quando apri la tendina", isOn: $settings.appearance.widenWingsOnExpand)
+                Toggle("Unisci la tendina al notch quando la espandi", isOn: $settings.appearance.widenWingsOnExpand)
                 Toggle("Mostra un pallino quando Hana è inattiva", isOn: $settings.behavior.showIdleDot)
                 Toggle("Segui lo schermo dove sta il puntatore", isOn: $settings.appearance.followCursorScreen)
                 Toggle("Disegna il notch anche su schermi che non ce l'hanno", isOn: $settings.appearance.forceVirtualNotch)
@@ -80,55 +80,35 @@ struct AppearanceSettingsView: View {
         }
     }
 
-    /// Un'anteprima in scala di come si vedra' la tendina.
-    ///
-    /// Vale la pena averla: le due larghezze si regolano con uno slider, e senza
-    /// vederle sarebbe difficile capire cosa cambia.
+    /// Anteprima sulla tonalita' di un desktop, non su uno sfondo nero.
+    /// Mostra la tendina compatta e il distacco discreto dal notch.
     private var preview: some View {
         @Bindable var settings = environment.settings
 
         return VStack(alignment: .leading, spacing: 8) {
-            Text("Anteprima")
+            Text("Anteprima · tendina compatta")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
 
-            VStack(spacing: 0) {
-                // La capsula del notch.
+            VStack(spacing: 8) {
                 HStack(spacing: 0) {
                     Spacer(minLength: 0)
-                    Capsule()
-                        .fill(Theme.Status.recording)
-                        .frame(width: 16, height: 3)
-                    Color.clear.frame(width: 74)
-                    Circle()
-                        .fill(Theme.Status.processing)
-                        .frame(width: 7, height: 7)
+                    HStack(spacing: 2) {
+                        ForEach(0..<5, id: \.self) { index in
+                            Capsule()
+                                .fill(Theme.Status.recording)
+                                .frame(width: 2, height: index == 2 ? 9 : 5)
+                        }
+                    }
+                    .frame(width: 32)
+                    Color.clear.frame(width: 84)
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(Theme.Status.processing)
+                        .frame(width: 32)
                     Spacer(minLength: 0)
                 }
-                .frame(height: 22)
-                .frame(width: 190)
-                .background(
-                    UnevenRoundedRectangle(
-                        topLeadingRadius: 0, bottomLeadingRadius: 8,
-                        bottomTrailingRadius: 8, topTrailingRadius: 0,
-                        style: .continuous
-                    )
-                    .fill(Theme.Notch.fill)
-                )
-
-                // La tendina chiusa.
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Risposta pronta")
-                        .font(Theme.Font.overlayTitle(11))
-                        .foregroundStyle(Theme.Notch.textPrimary)
-                    Text("Ecco un esempio di come apparirà la risposta nella tendina chiusa, su più righe.")
-                        .font(Theme.Font.overlayBody(11))
-                        .foregroundStyle(Theme.Notch.textPrimary.opacity(0.85))
-                        .lineLimit(settings.appearance.peekLineLimit)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(10)
-                .frame(width: settings.appearance.peekWidth * 0.62, alignment: .leading)
+                .frame(width: 164, height: 24)
                 .background(
                     UnevenRoundedRectangle(
                         topLeadingRadius: 0, bottomLeadingRadius: 10,
@@ -137,12 +117,59 @@ struct AppearanceSettingsView: View {
                     )
                     .fill(Theme.Notch.fill)
                 )
+
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 7) {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(Theme.Status.success)
+                        Text("Risposta pronta")
+                            .font(Theme.Font.overlayTitle(11))
+                            .foregroundStyle(Theme.Notch.textPrimary)
+                        Spacer()
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(Theme.Notch.textSecondary)
+                    }
+                    .padding(.bottom, 8)
+
+                    Rectangle()
+                        .fill(Theme.Notch.separator)
+                        .frame(height: 0.5)
+                        .padding(.bottom, 9)
+
+                    Text("Ecco come apparirà una risposta: leggibile, discreta e senza bordi marcati.")
+                        .font(Theme.Font.overlayBody(11))
+                        .foregroundStyle(Theme.Notch.textPrimary)
+                        .lineLimit(settings.appearance.peekLineLimit)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(12)
+                .frame(width: settings.appearance.peekWidth * 0.62, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Theme.Notch.drawerTint.opacity(0.96))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Theme.Notch.hairline, lineWidth: 0.5)
+                )
+                .shadow(color: .black.opacity(0.17), radius: 9, y: 4)
             }
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 18)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color.black.opacity(0.85))
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(red: 0.67, green: 0.72, blue: 0.77),
+                                Color(red: 0.52, green: 0.58, blue: 0.65),
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
             )
         }
     }

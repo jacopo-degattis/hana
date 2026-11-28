@@ -24,7 +24,7 @@ struct AppearanceSettings: Codable, Hashable, Sendable {
     var maxExpandedHeight: CGFloat = Theme.Metrics.maxExpandedHeight
     var peekLineLimit = Theme.Metrics.peekLineLimit
     /// Quando la tendina si apre, la capsula nera si allarga fino a coprirne la larghezza.
-    var widenWingsOnExpand = true
+    var widenWingsOnExpand = false
     /// Disattivata per default: la tendina resta finche' non la scarti.
     var autoDismissEnabled = false
     var autoDismissDelay: TimeInterval = 12
@@ -155,8 +155,18 @@ final class AppSettings {
         self.store = store
 
         let savedProviders = store.read([ProviderConfig].self, key: Key.providers)
-        let initialProviders = (savedProviders?.isEmpty == false) ? savedProviders! : [ProviderConfig.default]
+        let initialProviders = ((savedProviders?.isEmpty == false) ? savedProviders! : [ProviderConfig.default]).map { provider in
+            var updated = provider
+            if provider.presetID == "opencode", provider.baseURL == "https://opencode.ai/inference/openai/v1" {
+                updated.baseURL = "https://opencode.ai/inference/go/openai/v1"
+                if updated.name == "OpenCode Zen" { updated.name = "OpenCode Go" }
+            }
+            return updated
+        }
         self.providers = initialProviders
+        if let savedProviders, savedProviders != initialProviders {
+            store.write(initialProviders, key: Key.providers)
+        }
 
         let savedActive = store.read(UUID.self, key: Key.activeProvider)
         if let savedActive, initialProviders.contains(where: { $0.id == savedActive }) {

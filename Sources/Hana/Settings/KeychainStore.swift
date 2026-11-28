@@ -27,6 +27,23 @@ extension SecretStoring {
 /// sviluppo: senza questo ripiego, la chiave API non si salverebbe affatto.
 struct KeychainStore: SecretStoring {
 
+    private final class Cache: @unchecked Sendable {
+        let lock = NSLock()
+        var values: [String: String] = [:]
+
+        func get(_ account: String) -> String? {
+            lock.lock(); defer { lock.unlock() }
+            return values[account]
+        }
+
+        func put(_ value: String?, for account: String) {
+            lock.lock(); defer { lock.unlock() }
+            values[account] = value
+        }
+    }
+
+    private let cache = Cache()
+
     enum KeychainError: LocalizedError {
         case unexpectedStatus(OSStatus)
         case encodingFailed
@@ -55,6 +72,7 @@ struct KeychainStore: SecretStoring {
     // MARK: - Lettura
 
     func secret(for account: String) -> String? {
+        if let cached = cache.get(account) { return cached }
         // Si prova in entrambi i portachiavi, sempre: l'elemento puo' essere
         // stato scritto in uno dei due, e non c'e' modo di saperlo in anticipo.
         for dataProtection in [true, false] {
@@ -65,7 +83,9 @@ struct KeychainStore: SecretStoring {
             var item: CFTypeRef?
             let status = SecItemCopyMatching(query as CFDictionary, &item)
             if status == errSecSuccess, let data = item as? Data {
-                return String(data: data, encoding: .utf8)
+                let value = String(data: data, encoding: .utf8)
+                cache.put(value, for: account)
+                return value
             }
         }
         return nil
@@ -87,7 +107,7 @@ struct KeychainStore: SecretStoring {
             let update: [String: Any] = [kSecValueData as String: data]
 
             let updateStatus = SecItemUpdate(query as CFDictionary, update as CFDictionary)
-            if updateStatus == errSecSuccess { return }
+            if updateStatus == errSecSuccess { cache.put(value, for: account); return }
             if updateStatus != errSecItemNotFound {
                 lastError = updateStatus
                 continue
@@ -98,7 +118,7 @@ struct KeychainStore: SecretStoring {
             insert[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlocked
 
             let addStatus = SecItemAdd(insert as CFDictionary, nil)
-            if addStatus == errSecSuccess { return }
+            if addStatus == errSecSuccess { cache.put(value, for: account); return }
             lastError = addStatus
         }
 
@@ -106,12 +126,15 @@ struct KeychainStore: SecretStoring {
     }
 
     func deleteSecret(for account: String) throws {
+        var lastError: OSStatus?
         for dataProtection in [true, false] {
             let status = SecItemDelete(
                 baseQuery(account: account, dataProtection: dataProtection) as CFDictionary
             )
-            if status == errSecSuccess || status == errSecItemNotFound { return }
+            if status != errSecSuccess && status != errSecItemNotFound { lastError = status }
         }
+        cache.put(nil, for: account)
+        if let lastError { throw KeychainError.unexpectedStatus(lastError) }
     }
 
     // MARK: - Interrogazione

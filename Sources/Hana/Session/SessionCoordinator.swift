@@ -484,6 +484,7 @@ final class SessionCoordinator {
                 temperature: provider.temperature,
                 maxTokens: provider.maxTokens,
                 extraHeaders: provider.extraHeaders,
+                conversationID: threadID,
                 tools: tools(for: provider)
             )
 

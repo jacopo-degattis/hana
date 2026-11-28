@@ -113,6 +113,7 @@ final class AppEnvironment {
     private func observeSettings() {
         withObservationTracking { [weak self] in
             _ = self?.settings.behavior
+            _ = self?.settings.appearance
             _ = self?.settings.activeProviderID
         } onChange: { [weak self] in
             Task { @MainActor in

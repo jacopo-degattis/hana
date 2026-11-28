@@ -103,6 +103,11 @@ struct NotchGeometry: Equatable {
         )
     }
 
+    /// Evita che la tendina esca dai lati su schermi piccoli o ridimensionati.
+    func fittingDrawerWidth(_ preferred: CGFloat, horizontalInset: CGFloat = 16) -> CGFloat {
+        max(1, min(preferred, screenFrame.width - horizontalInset * 2))
+    }
+
     /// La tendina sotto la barra dei menu.
     ///
     /// Con `flush: true` il bordo superiore tocca la barra dei menu, cosi' la

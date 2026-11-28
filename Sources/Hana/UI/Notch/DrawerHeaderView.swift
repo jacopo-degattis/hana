@@ -14,6 +14,7 @@ struct DrawerHeaderView: View {
     var body: some View {
         HStack(spacing: 8) {
             glyph
+                .frame(width: 14, height: 14)
 
             Text(statusText)
                 .font(Theme.Font.overlayTitle())
@@ -37,9 +38,9 @@ struct DrawerHeaderView: View {
 
             controls
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .frame(height: 36)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 7)
+        .frame(height: 40)
     }
 
     // MARK: - Simbolo di stato
@@ -48,7 +49,7 @@ struct DrawerHeaderView: View {
     private var glyph: some View {
         switch session.phase {
         case .idle:
-            Image(systemName: "sparkles")
+            Image(systemName: "waveform")
                 .foregroundStyle(Theme.Notch.textTertiary)
         case .preparing:
             Image(systemName: "hourglass")
@@ -60,14 +61,14 @@ struct DrawerHeaderView: View {
             Image(systemName: "waveform")
                 .foregroundStyle(Theme.Status.processing)
         case .thinking, .streaming:
-            Image(systemName: "sparkles")
+            Image(systemName: "ellipsis")
                 .foregroundStyle(Theme.Status.processing)
         case .searching:
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(Theme.Status.processing)
         case .answered:
-            Image(systemName: "sparkles")
-                .foregroundStyle(Theme.Status.processing)
+            Image(systemName: "checkmark")
+                .foregroundStyle(Theme.Status.success)
         case .failed:
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(Theme.Status.warning)
@@ -134,7 +135,10 @@ struct DrawerHeaderView: View {
                 ui.isExpanded ? actions.collapse() : actions.expand()
             }
 
-            HeaderButton(symbolName: "xmark", help: "Scarta") {
+            HeaderButton(
+                symbolName: session.phase.isBusy ? "stop.fill" : "xmark",
+                help: session.phase.isBusy ? "Interrompi la richiesta" : "Scarta"
+            ) {
                 actions.dismiss()
             }
         }
@@ -168,9 +172,9 @@ struct HeaderButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: symbolName)
-                .font(.system(size: 10.5, weight: .semibold))
+                .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(tint ?? (isHovering ? Theme.Notch.textPrimary : Theme.Notch.textSecondary))
-                .frame(width: 22, height: 22)
+                .frame(width: 26, height: 26)
                 .background(
                     Circle().fill(isHovering ? Theme.Notch.surfaceElevated : .clear)
                 )

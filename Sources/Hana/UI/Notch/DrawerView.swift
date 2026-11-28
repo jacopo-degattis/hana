@@ -40,15 +40,17 @@ struct DrawerView: View {
                 actions: actions
             )
 
-            Divider()
-                .overlay(Theme.Notch.separator)
+            Rectangle()
+                .fill(Theme.Notch.separator)
+                .frame(height: 0.5)
 
             body(for: session.phase)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             if ui.isExpanded {
-                Divider()
-                    .overlay(Theme.Notch.separator)
+                Rectangle()
+                    .fill(Theme.Notch.separator)
+                    .frame(height: 0.5)
                 DrawerFooterView(
                     session: session,
                     ui: ui,
@@ -58,8 +60,9 @@ struct DrawerView: View {
         }
         .background(card)
         .clipShape(cardShape)
-        .overlay(cardShape.strokeBorder(Theme.Notch.separator, lineWidth: 0.5))
-        .shadow(color: .black.opacity(0.45), radius: 18, y: 8)
+        .overlay(cardShape.strokeBorder(Theme.Notch.hairline, lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.22), radius: 16, y: 5)
+        .environment(\.colorScheme, .dark)
         .onHover { hovering in
             ui.isHovering = hovering
         }
@@ -78,7 +81,9 @@ struct DrawerView: View {
     }
 
     private var card: some View {
-        Theme.Notch.fill
+        Rectangle()
+            .fill(.regularMaterial)
+            .overlay(Theme.Notch.drawerTint.opacity(0.78))
     }
 
     // MARK: - Corpo
@@ -146,18 +151,8 @@ struct DrawerView: View {
         .padding(.horizontal, Theme.Metrics.drawerPadding)
         .padding(.top, 10)
         .padding(.bottom, 12)
-        // La sfumatura in basso dice che c'e' dell'altro senza disegnare una barra.
-        .mask(
-            LinearGradient(
-                stops: [
-                    .init(color: .black, location: 0),
-                    .init(color: .black, location: 0.82),
-                    .init(color: .black.opacity(0.15), location: 1),
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        )
+        // Quando il testo supera il limite, SwiftUI applica l'ellissi.
+        // Una maschera permanente rendeva slavata anche una risposta breve.
     }
 
     @ViewBuilder

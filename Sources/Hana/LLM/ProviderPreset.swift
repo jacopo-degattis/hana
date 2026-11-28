@@ -70,6 +70,14 @@ extension ProviderPreset {
     static let all: [ProviderPreset] = [
         openRouter,
         ProviderPreset(
+            id: "opencode",
+            name: "OpenCode Go",
+            baseURL: "https://opencode.ai/inference/go/openai/v1",
+            defaultModel: "glm-5.3-flash",
+            docsURL: "https://opencode.ai/docs/console/go/",
+            note: "Richiede un abbonamento OpenCode Go e la relativa chiave. Il servizio è pensato per agenti di programmazione."
+        ),
+        ProviderPreset(
             id: "openai",
             name: "OpenAI",
             baseURL: "https://api.openai.com/v1",
