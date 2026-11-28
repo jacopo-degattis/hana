@@ -50,7 +50,7 @@ struct ProviderSettingsView: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(provider.name)
                                 .lineLimit(1)
-                            Text(provider.model.isEmpty ? "nessun modello" : provider.model)
+                            Text(provider.model.isEmpty ? "no model" : provider.model)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
@@ -73,7 +73,7 @@ struct ProviderSettingsView: View {
                     }
                 }
             } label: {
-                Label("Aggiungi provider", systemImage: "plus")
+                Label("Add provider", systemImage: "plus")
                     .font(.callout)
             }
             .menuStyle(.borderlessButton)
@@ -89,7 +89,7 @@ struct ProviderSettingsView: View {
         if let index = selectedIndex {
             form(index: index)
         } else {
-            SettingsPane(title: "Provider", subtitle: "Scegli un provider dall'elenco, o aggiungine uno.") {
+            SettingsPane(title: "Provider", subtitle: "Select a provider from the list or add one.") {
                 EmptyView()
             }
         }
@@ -101,27 +101,27 @@ struct ProviderSettingsView: View {
 
         return SettingsPane(
             title: provider.name,
-            subtitle: provider.preset?.note ?? "Un endpoint che parla il dialetto di OpenAI."
+            subtitle: provider.preset?.note ?? "An OpenAI-compatible endpoint."
         ) {
-            SettingsCard(title: "Identità") {
-                SettingsRow(title: "Nome", symbolName: "tag") {
+            SettingsCard(title: "Identity") {
+                SettingsRow(title: "Name", symbolName: "tag") {
                     TextField("", text: $settings.providers[index].name)
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 240)
                 }
 
                 SettingsRow(
-                    title: "Usa questo provider",
+                    title: "Use this provider",
                     subtitle: settings.activeProviderID == provider.id
-                        ? "È quello con cui Hana sta parlando."
-                        : "Passa a questo provider per le prossime richieste."
+                        ? "Hana is using this provider."
+                        : "Use this provider for future requests."
                 ) {
                     if settings.activeProviderID == provider.id {
-                        Label("Attivo", systemImage: "checkmark.circle.fill")
+                        Label("Active", systemImage: "checkmark.circle.fill")
                             .font(.caption)
                             .foregroundStyle(Theme.Status.success)
                     } else {
-                        Button("Attiva") {
+                        Button("Activate") {
                             settings.activeProviderID = provider.id
                             environment.session.refreshProviderLabels()
                         }
@@ -130,12 +130,12 @@ struct ProviderSettingsView: View {
                 }
 
                 HStack(spacing: 10) {
-                    Button("Duplica") {
+                    Button("Duplicate") {
                         settings.duplicate(provider)
                     }
                     .controlSize(.small)
 
-                    Button("Elimina", role: .destructive) {
+                    Button("Delete", role: .destructive) {
                         let id = provider.id
                         if settings.remove(provider) {
                             selection = settings.activeProviderID
@@ -146,7 +146,7 @@ struct ProviderSettingsView: View {
                     .disabled(settings.providers.count <= 1)
 
                     if let url = provider.preset?.docsURL, let link = URL(string: url) {
-                        Link("Dove trovare la chiave", destination: link)
+                        Link("Where to find your key", destination: link)
                             .font(.caption)
                     }
                 }
@@ -157,8 +157,8 @@ struct ProviderSettingsView: View {
                 modelCard(index: index)
                 generationCard(index: index)
             } else {
-                SettingsCard(title: "Modello di Apple") {
-                    Text("Questo provider non usa la rete e non vuole una chiave: il modello gira sul Mac.")
+                SettingsCard(title: "Apple model") {
+                    Text("This model runs on your Mac without a network connection or API key.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     generationCard(index: index)
@@ -176,12 +176,12 @@ struct ProviderSettingsView: View {
         let provider = settings.providers[index]
 
         return SettingsCard(
-            title: "Connessione",
+            title: "Connection",
             footnote: provider.requiresKey
-                ? "La chiave resta nel Portachiavi di macOS: non finisce mai in chiaro su disco, né nei log."
-                : "Questo provider non richiede una chiave."
+                ? "The key stays in macOS Keychain, never in plain text on disk or in logs."
+                : "This provider does not require an API key."
         ) {
-            SettingsRow(title: "Indirizzo", subtitle: "Di solito termina con /v1", symbolName: "link") {
+            SettingsRow(title: "Address", subtitle: "Usually ends in /v1", symbolName: "link") {
                 TextField("https://…/v1", text: $settings.providers[index].baseURL)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 260)
@@ -189,7 +189,7 @@ struct ProviderSettingsView: View {
             }
 
             if provider.requiresKey {
-                SettingsRow(title: "Chiave API", symbolName: "key") {
+                SettingsRow(title: "API key", symbolName: "key") {
                     HStack(spacing: 6) {
                         if showsKey {
                             TextField("sk-…", text: keyBinding(for: provider))
@@ -208,7 +208,7 @@ struct ProviderSettingsView: View {
                             Image(systemName: showsKey ? "eye.slash" : "eye")
                         }
                         .buttonStyle(.borderless)
-                        .help(showsKey ? "Nascondi" : "Mostra")
+                        .help(showsKey ? "Hide" : "Show")
                     }
                 }
             }
@@ -221,13 +221,13 @@ struct ProviderSettingsView: View {
         @Bindable var settings = environment.settings
 
         return SettingsCard(
-            title: "Modello",
+            title: "Model",
             footnote: modelError
         ) {
-            SettingsRow(title: "Modello", symbolName: "brain") {
+            SettingsRow(title: "Model", symbolName: "brain") {
                 HStack(spacing: 6) {
                     if models.isEmpty {
-                        TextField("nome-del-modello", text: $settings.providers[index].model)
+                        TextField("model-name", text: $settings.providers[index].model)
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 220)
                             .font(.system(size: 12, design: .monospaced))
@@ -259,7 +259,7 @@ struct ProviderSettingsView: View {
                     }
                     .buttonStyle(.borderless)
                     .disabled(isLoadingModels)
-                    .help("Chiedi al provider l'elenco dei modelli")
+                    .help("Fetch available models from the provider")
                 }
             }
         }
@@ -271,8 +271,8 @@ struct ProviderSettingsView: View {
         @Bindable var settings = environment.settings
 
         return SettingsCard(
-            title: "Come risponde",
-            footnote: "«Precisa» significa che il modello sceglie sempre la parola più probabile: meno creativa, più ripetibile."
+            title: "Response settings",
+            footnote: "Lower temperature makes responses more predictable; higher temperature makes them more varied."
         ) {
             SettingsRow(
                 title: "Temperature",
@@ -283,9 +283,9 @@ struct ProviderSettingsView: View {
             }
 
             SettingsRow(
-                title: "Limite di token",
+                title: "Token limit",
                 subtitle: settings.providers[index].maxTokens == nil
-                    ? "Nessun limite: lo decide il provider."
+                    ? "No limit: the provider decides."
                     : "\(settings.providers[index].maxTokens ?? 0) token al massimo"
             ) {
                 HStack(spacing: 8) {
@@ -298,7 +298,7 @@ struct ProviderSettingsView: View {
                         }
                         .frame(width: 90)
                     }
-                    Toggle("Limita", isOn: Binding(
+                    Toggle("Limit", isOn: Binding(
                         get: { settings.providers[index].maxTokens != nil },
                         set: { settings.providers[index].maxTokens = $0 ? 2048 : nil }
                     ))
@@ -308,9 +308,9 @@ struct ProviderSettingsView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("Prompt di sistema")
+                    Text("System prompt")
                     Spacer()
-                    Button("Ripristina predefinito") {
+                    Button("Restore default") {
                         settings.providers[index].systemPromptOverride = nil
                     }
                     .controlSize(.small)
@@ -330,7 +330,7 @@ struct ProviderSettingsView: View {
                 )
 
                 if settings.providers[index].systemPromptOverride != nil {
-                    Text("Questo provider ha un prompt suo, diverso da quello globale.")
+                    Text("This provider uses a custom prompt instead of the global prompt.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -342,8 +342,8 @@ struct ProviderSettingsView: View {
 
     private var verificationCard: some View {
         SettingsCard(
-            title: "Verifica",
-            footnote: "Prova davvero a contattare il provider: è il modo più rapido per capire se la chiave e l'indirizzo sono giusti."
+            title: "Test",
+            footnote: "Sends a test request to check your provider configuration."
         ) {
             HStack(spacing: 10) {
                 Button {
@@ -352,10 +352,10 @@ struct ProviderSettingsView: View {
                     if isTesting {
                         HStack(spacing: 6) {
                             ProgressView().controlSize(.small)
-                            Text("Verifico…")
+                            Text("Checking…")
                         }
                     } else {
-                        Text("Verifica connessione")
+                        Text("Test connection")
                     }
                 }
                 .buttonStyle(.borderedProminent)
@@ -413,7 +413,7 @@ struct ProviderSettingsView: View {
         do {
             models = try await client.listModels()
             if models.isEmpty {
-                modelError = "Il provider non ha elencato nessun modello: scrivilo a mano."
+                modelError = "The provider returned no models. Enter one manually."
             }
         } catch {
             modelError = error.localizedDescription

@@ -76,7 +76,7 @@ final class TavilySearchEngine: SearchEngine {
 
         let results = (payload.results ?? []).prefix(limit).map { item in
             SearchResult(
-                title: item.title ?? item.url ?? "Senza titolo",
+                title: item.title ?? item.url ?? "Untitled",
                 url: item.url ?? "",
                 snippet: Self.condense(item.content)
             )
@@ -94,10 +94,10 @@ final class TavilySearchEngine: SearchEngine {
 
         let started = Date()
         do {
-            let results = try await search("notizie di oggi", limit: 3)
+            let results = try await search("today’s news", limit: 3)
             let latency = Date().timeIntervalSince(started)
             let detail = results.isEmpty
-                ? "Connessione riuscita, ma la ricerca di prova non ha dato risultati."
+                ? "Connected, but the test search returned no results."
                 : String(format: "Risposta in %.0f ms · %d risultati", latency * 1000, results.count)
             return .success("Tavily raggiungibile", detail: detail, latency: latency, modelCount: results.count)
         } catch {

@@ -17,7 +17,7 @@ actor SpeechModelManager {
         var errorDescription: String? {
             switch self {
             case .unavailable:
-                "Il modello di dettatura non è disponibile su questo Mac."
+                "The dictation model is unavailable on this Mac."
             case .localeNotSupported(let locale):
                 "Non c'è un modello per \(locale.identifier)."
             case .downloadFailed(let reason):
@@ -28,11 +28,11 @@ actor SpeechModelManager {
         var recoverySuggestion: String? {
             switch self {
             case .unavailable:
-                "Serve macOS 26 o successivo con la dettatura attiva."
+                "Requires macOS 26 or later with dictation enabled."
             case .localeNotSupported:
-                "Scegli un'altra lingua nella scheda Trascrizione."
+                "Choose another language in Transcription settings."
             case .downloadFailed:
-                "Controlla la connessione e riprova: il modello si scarica una volta sola."
+                "Check your connection and retry. The model requires a one-time download."
             }
         }
     }

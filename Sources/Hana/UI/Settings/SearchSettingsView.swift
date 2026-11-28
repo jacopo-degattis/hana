@@ -15,14 +15,14 @@ struct SearchSettingsView: View {
         @Bindable var settings = environment.settings
 
         SettingsPane(
-            title: "Ricerca",
-            subtitle: "Quando una risposta dipende da fatti recenti, Hana può cercarli sul web invece di inventarli."
+            title: "Search",
+            subtitle: "Let Hana search the web for current information."
         ) {
             SettingsCard(
-                title: "Ricerca sul web",
-                footnote: "Hana non cerca da sola: è il modello a chiedere di cercare, quando ritiene di non sapere abbastanza. Se sa già rispondere, risponde e basta."
+                title: "Web search",
+                footnote: "The model decides when a web search is needed."
             ) {
-                Toggle("Permetti al modello di cercare", isOn: $settings.search.isEnabled)
+                Toggle("Allow the model to search", isOn: $settings.search.isEnabled)
             }
 
             if settings.search.isEnabled {
@@ -31,14 +31,14 @@ struct SearchSettingsView: View {
             }
 
             SettingsCard(
-                title: "Come funziona",
+                title: "How it works",
                 footnote: nil
             ) {
                 VStack(alignment: .leading, spacing: 6) {
-                    ExplainRow("Il modello decide se cercare. Non tutte le domande ne hanno bisogno.")
-                    ExplainRow("La domanda che cerca viene mostrata nella tendina, così vedi se ha capito.")
-                    ExplainRow("Le fonti finiscono in fondo alla risposta aperta, e restano nello storico.")
-                    ExplainRow("Con un modello locale l'attesa aumenta: due ragionamenti invece di uno.")
+                    ExplainRow("The model decides whether to search.")
+                    ExplainRow("The search query appears in the panel.")
+                    ExplainRow("Sources appear below the expanded response and remain in history.")
+                    ExplainRow("A local model may take longer because it needs an additional reasoning step.")
                 }
             }
         }
@@ -59,7 +59,7 @@ struct SearchSettingsView: View {
         @Bindable var settings = environment.settings
 
         return SettingsCard(
-            title: "Motore",
+            title: "Search engine",
             footnote: settings.search.engine.explanation
         ) {
             Picker("", selection: $settings.search.engine) {
@@ -72,7 +72,7 @@ struct SearchSettingsView: View {
 
             if settings.search.engine.requiresKey {
                 SettingsRow(
-                    title: "Chiave API",
+                    title: "API key",
                     subtitle: keySubtitle,
                     symbolName: "key"
                 ) {
@@ -106,8 +106,8 @@ struct SearchSettingsView: View {
                 }
             } else {
                 SettingsRow(
-                    title: "Indirizzo dell'istanza",
-                    subtitle: "Deve avere il formato JSON abilitato nel suo settings.yml.",
+                    title: "Instance URL",
+                    subtitle: "JSON output must be enabled in settings.yml.",
                     symbolName: "link"
                 ) {
                     TextField("http://localhost:8888", text: $settings.search.searxngURL)
@@ -118,8 +118,8 @@ struct SearchSettingsView: View {
             }
 
             SettingsRow(
-                title: "Risultati da passare al modello",
-                subtitle: "Ognuno occupa spazio nel contesto: troppi non aiutano."
+                title: "Results to pass to the model",
+                subtitle: "Each result uses context space; more is not always better."
             ) {
                 Stepper(value: $settings.search.maxResults, in: 1...10) {
                     Text("\(settings.search.maxResults)")
@@ -134,8 +134,8 @@ struct SearchSettingsView: View {
 
     private var verificationCard: some View {
         SettingsCard(
-            title: "Verifica",
-            footnote: "Fa una ricerca di prova vera, per controllare che la chiave e l'indirizzo siano giusti."
+            title: "Test",
+            footnote: "Runs a test search to check the key and address."
         ) {
             HStack(spacing: 10) {
                 Button {
@@ -144,10 +144,10 @@ struct SearchSettingsView: View {
                     if isTesting {
                         HStack(spacing: 6) {
                             ProgressView().controlSize(.small)
-                            Text("Verifico…")
+                            Text("Checking…")
                         }
                     } else {
-                        Text("Verifica il motore")
+                        Text("Test search engine")
                     }
                 }
                 .buttonStyle(.borderedProminent)
@@ -165,7 +165,7 @@ struct SearchSettingsView: View {
     /// La riga sotto il campo: dove si prende la chiave, per questo motore.
     private var keySubtitle: String {
         guard let source = environment.settings.search.engine.keySource else {
-            return "Resta nel Portachiavi di macOS."
+            return "Stored in macOS Keychain."
         }
         return "Si prende su \(source.label) ed è gratuita. Resta nel Portachiavi."
     }

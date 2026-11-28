@@ -13,20 +13,20 @@ enum ActivationMode: String, Codable, CaseIterable, Sendable, Identifiable {
 
     var title: String {
         switch self {
-        case .toggle: "Ripremi per inviare"
-        case .pushToTalk: "Tieni premuto"
-        case .voiceActivity: "Parla e basta"
+        case .toggle: "Press again to send"
+        case .pushToTalk: "Push to talk"
+        case .voiceActivity: "Voice activity"
         }
     }
 
     var explanation: String {
         switch self {
         case .toggle:
-            "Premi la scorciatoia per iniziare a parlare, ripremila per fermarti e inviare la richiesta."
+            "Press the shortcut to start speaking, then press it again to send."
         case .pushToTalk:
-            "Tieni premuta la scorciatoia mentre parli. Al rilascio la richiesta parte da sola."
+            "Hold the shortcut while speaking; release it to send."
         case .voiceActivity:
-            "Premi la scorciatoia e parla: quando taci per un momento, Hana invia la richiesta da sola."
+            "Press the shortcut and speak; Hana sends after a pause."
         }
     }
 

@@ -16,16 +16,16 @@ struct TranscriptionSettingsView: View {
         @Bindable var settings = environment.settings
 
         SettingsPane(
-            title: "Trascrizione",
-            subtitle: "La voce diventa testo sul tuo Mac. L'audio non esce da qui."
+            title: "Transcription",
+            subtitle: "Speech is transcribed on your Mac; audio stays on your device."
         ) {
             SettingsCard(
-                title: "Lingua",
-                footnote: "Il modello di dettatura è diviso per lingua e va scaricato una volta sola. In modalità automatica Hana usa la prima lingua di sistema che il modello conosce."
+                title: "Language",
+                footnote: "Each dictation language needs a one-time model download. Automatic mode uses the first supported system language."
             ) {
-                SettingsRow(title: "Lingua di trascrizione", symbolName: "globe") {
+                SettingsRow(title: "Transcription language", symbolName: "globe") {
                     Picker("", selection: languageBinding) {
-                        Text("Automatica").tag(String?.none)
+                        Text("Automatic").tag(String?.none)
                         Divider()
                         ForEach(locales, id: \.identifier) { locale in
                             Text(displayName(for: locale)).tag(String?.some(locale.identifier))
@@ -39,11 +39,11 @@ struct TranscriptionSettingsView: View {
             }
 
             SettingsCard(
-                title: "Durante l'ascolto",
-                footnote: "La trascrizione provvisoria è quella che il modello sta ancora valutando: si vede in grigio e può cambiare fino all'ultimo momento."
+                title: "While listening",
+                footnote: "Partial transcription appears in gray and may change until finalized."
             ) {
-                Toggle("Mostra la trascrizione mentre parlo", isOn: $settings.transcription.showPartialTranscript)
-                Toggle("Libera la memoria del modello quando Hana resta inattiva", isOn: $settings.transcription.releaseModelWhenIdle)
+                Toggle("Show transcription while speaking", isOn: $settings.transcription.showPartialTranscript)
+                Toggle("Release model memory while Hana is idle", isOn: $settings.transcription.releaseModelWhenIdle)
             }
 
             if let message {
@@ -64,7 +64,7 @@ struct TranscriptionSettingsView: View {
     @ViewBuilder
     private var modelStatusRow: some View {
         SettingsRow(
-            title: "Modello locale",
+            title: "Local model",
             subtitle: statusDescription,
             symbolName: "internaldrive"
         ) {
@@ -73,12 +73,12 @@ struct TranscriptionSettingsView: View {
                     .progressViewStyle(.linear)
                     .frame(width: 140)
             } else if status == .installed {
-                Label("Pronto", systemImage: "checkmark.circle.fill")
+                Label("Ready", systemImage: "checkmark.circle.fill")
                     .labelStyle(.titleAndIcon)
                     .font(.caption)
                     .foregroundStyle(Theme.Status.success)
             } else {
-                Button("Scarica") {
+                Button("Download") {
                     Task { await download() }
                 }
                 .controlSize(.small)
@@ -92,11 +92,11 @@ struct TranscriptionSettingsView: View {
             return String(format: "Download in corso: %.0f%%", downloadProgress * 100)
         }
         switch status {
-        case .installed: return "Già scaricato su questo Mac."
-        case .supported: return "Disponibile, ma non ancora scaricato."
-        case .downloading: return "Download già in corso."
-        case .unsupported: return "Questa lingua non è supportata."
-        case .unknown, nil: return "Stato sconosciuto."
+        case .installed: return "Already downloaded on this Mac."
+        case .supported: return "Available, but not downloaded yet."
+        case .downloading: return "Download already in progress."
+        case .unsupported: return "This language is not supported."
+        case .unknown, nil: return "Unknown status."
         }
     }
 
@@ -158,7 +158,7 @@ struct TranscriptionSettingsView: View {
             try await SpeechModelManager().ensureInstalled(locale: locale) { progress in
                 downloadProgress = progress
             }
-            message = "Modello per \(displayName(for: locale)) pronto."
+            message = "Model for \(displayName(for: locale)) is ready."
         } catch {
             errorMessage = error.localizedDescription
         }

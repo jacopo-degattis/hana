@@ -42,7 +42,7 @@ final class HistoryStore {
             if file.schemaVersion > Self.currentSchemaVersion {
                 // Uno storico scritto da una versione piu' nuova: si legge lo
                 // stesso, ma senza salvarlo sopra finche' non si aggiorna Hana.
-                lastError = "Lo storico è stato scritto da una versione più recente di Hana."
+                lastError = "The history was written by a newer version of Hana."
             }
         } catch {
             lastError = "Non riesco a leggere lo storico: \(error.localizedDescription)"

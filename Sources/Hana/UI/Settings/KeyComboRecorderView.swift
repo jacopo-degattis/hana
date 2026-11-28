@@ -53,7 +53,7 @@ struct KeyComboRecorderView: View {
     }
 
     private var label: String {
-        if isRecording { return "Premi i tasti…" }
+        if isRecording { return "Press the keys…" }
         return combo.displayString
     }
 
@@ -99,12 +99,12 @@ struct KeyComboRecorderView: View {
         )
 
         guard combo.isValid else {
-            warning = "Serve almeno un modificatore (⌃ ⌥ ⇧ ⌘), oppure un tasto funzione."
+            warning = "Use at least one modifier (⌃ ⌥ ⇧ ⌘) or a function key."
             return true
         }
 
         if combo.isReservedBySystem {
-            warning = "Questa combinazione è già usata da macOS. Scegline un'altra."
+            warning = "This shortcut is already used by macOS. Choose another one."
             return true
         }
 

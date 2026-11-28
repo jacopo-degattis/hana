@@ -21,13 +21,13 @@ struct HistoryWindowView: View {
                 HistoryDetailView(exchange: exchange, thread: store.thread(of: exchange))
             } else {
                 ContentUnavailableView(
-                    "Nessuna voce selezionata",
+                    "No entry selected",
                     systemImage: "clock.arrow.circlepath",
-                    description: Text("Scegli una conversazione dall'elenco per rileggerla.")
+                    description: Text("Select a conversation to read it again.")
                 )
             }
         }
-        .searchable(text: $query, placement: .sidebar, prompt: "Cerca in quello che hai detto e nelle risposte")
+        .searchable(text: $query, placement: .sidebar, prompt: "Search questions and responses")
         .onAppear {
             if selection == nil { selection = results.first?.id }
         }
@@ -37,11 +37,11 @@ struct HistoryWindowView: View {
     private func list(results: [Exchange], store: HistoryStore) -> some View {
         if results.isEmpty {
             ContentUnavailableView(
-                query.isEmpty ? "Ancora nessuna conversazione" : "Nessun risultato",
+                query.isEmpty ? "No conversations yet" : "No results",
                 systemImage: query.isEmpty ? "bubble.left.and.bubble.right" : "magnifyingglass",
                 description: Text(query.isEmpty
-                    ? "Le conversazioni che fai con la scorciatoia finiscono qui."
-                    : "Prova con un'altra parola.")
+                    ? "Conversations started with the shortcut appear here."
+                    : "Try a different search.")
             )
         } else {
             List(selection: $selection) {
@@ -51,11 +51,11 @@ struct HistoryWindowView: View {
                             HistoryRow(exchange: exchange)
                                 .tag(exchange.id)
                                 .contextMenu {
-                                    Button("Copia la risposta") {
+                                    Button("Copy response") {
                                         NSPasteboard.general.clearContents()
                                         NSPasteboard.general.setString(exchange.answer, forType: .string)
                                     }
-                                    Button("Elimina", role: .destructive) {
+                                    Button("Delete", role: .destructive) {
                                         store.delete(exchange)
                                         if selection == exchange.id { selection = nil }
                                     }
@@ -69,8 +69,8 @@ struct HistoryWindowView: View {
 
     private func dayLabel(_ date: Date) -> String {
         let calendar = Calendar.current
-        if calendar.isDateInToday(date) { return "Oggi" }
-        if calendar.isDateInYesterday(date) { return "Ieri" }
+        if calendar.isDateInToday(date) { return "Today" }
+        if calendar.isDateInYesterday(date) { return "Yesterday" }
         return date.formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
 }
@@ -169,14 +169,14 @@ struct HistoryDetailView: View {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(exchange.answer, forType: .string)
                 } label: {
-                    Label("Copia la risposta", systemImage: "doc.on.doc")
+                    Label("Copy response", systemImage: "doc.on.doc")
                 }
                 .disabled(exchange.answer.isEmpty)
 
                 Button {
                     environment.session.submitFollowUp(exchange.transcript)
                 } label: {
-                    Label("Chiedi di nuovo", systemImage: "arrow.clockwise")
+                    Label("Ask again", systemImage: "arrow.clockwise")
                 }
             }
         }

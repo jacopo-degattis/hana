@@ -30,7 +30,7 @@ struct DrawerFooterView: View {
                 .font(.system(size: 11))
                 .foregroundStyle(Theme.Notch.textTertiary)
 
-            TextField("Chiedi un seguito…", text: $draft)
+            TextField("Ask a follow-up…", text: $draft)
                 .textFieldStyle(.plain)
                 .font(Theme.Font.overlayBody())
                 .foregroundStyle(Theme.Notch.textPrimary)
@@ -39,7 +39,7 @@ struct DrawerFooterView: View {
                 .onSubmit(send)
 
             if !draft.isEmpty {
-                HeaderButton(symbolName: "arrow.up", help: "Invia il seguito") {
+                HeaderButton(symbolName: "arrow.up", help: "Send follow-up") {
                     send()
                 }
                 .disabled(session.phase.isBusy)
@@ -67,25 +67,25 @@ struct DrawerFooterView: View {
 
     private var commandRow: some View {
         HStack(spacing: 6) {
-            FooterButton(symbolName: "mic", title: "Nuova", help: "Avvia una nuova richiesta a voce") {
+            FooterButton(symbolName: "mic", title: "New", help: "Start a new voice request") {
                 actions.newRequest()
             }
             .disabled(session.phase.isBusy)
-            FooterButton(symbolName: "doc.on.doc", title: "Copia", help: "Copia la risposta") {
+            FooterButton(symbolName: "doc.on.doc", title: "Copy", help: "Copy response") {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(session.answer, forType: .string)
                 actions.copyAnswer()
             }
             .disabled(session.answer.isEmpty)
 
-            FooterButton(symbolName: "arrow.clockwise", title: "Rigenera", help: "Chiedi di nuovo la stessa cosa") {
+            FooterButton(symbolName: "arrow.clockwise", title: "Rigenera", help: "Ask the same question again") {
                 actions.regenerate()
             }
             .disabled(session.phase.isBusy || session.activeTranscript.isEmpty)
 
             Spacer(minLength: 0)
 
-            FooterButton(symbolName: "clock.arrow.circlepath", title: "Storico", help: "Apri lo storico") {
+            FooterButton(symbolName: "clock.arrow.circlepath", title: "History", help: "Open history") {
                 actions.openHistory()
             }
         }

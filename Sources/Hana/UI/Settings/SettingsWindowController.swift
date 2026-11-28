@@ -24,7 +24,7 @@ final class SettingsWindowController: SingleWindowController {
 
     let navigation = SettingsNavigation()
 
-    override var title: String { "Impostazioni Hana" }
+    override var title: String { "Hana Settings" }
     override var contentSize: NSSize { NSSize(width: 880, height: 620) }
     override var minimumSize: NSSize? { NSSize(width: 800, height: 540) }
 

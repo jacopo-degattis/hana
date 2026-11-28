@@ -319,7 +319,7 @@ struct OpenAICompatibleClientTests {
                 return
             }
             #expect(underlying.code == .cannotConnectToHost)
-            #expect(error.recoverySuggestion?.contains("server locale") == true)
+            #expect(error.recoverySuggestion?.contains("local server") == true)
         }
     }
 
@@ -386,7 +386,7 @@ struct OpenAICompatibleClientTests {
         let (client, _) = makeClient()
         let report = await client.probe()
         #expect(report.outcome == .failure)
-        #expect(report.suggestion?.contains("internet") == true)
+        #expect(report.suggestion?.contains("offline") == true)
     }
 
     @Test("Gli header extra del provider finiscono nella richiesta")

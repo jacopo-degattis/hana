@@ -57,7 +57,7 @@ final class CarbonHotKey {
         var errorDescription: String? {
             switch self {
             case .alreadyTakenByAnotherApp:
-                "Questa scorciatoia e' gia' usata da un'altra applicazione."
+                "This shortcut is already used by another application."
             case .failed(let status):
                 "Non riesco a registrare la scorciatoia (codice \(status))."
             }
@@ -66,9 +66,9 @@ final class CarbonHotKey {
         var recoverySuggestion: String? {
             switch self {
             case .alreadyTakenByAnotherApp:
-                "Scegline un'altra: quasi tutte le combinazioni con ⌃ e ⌥ sono libere."
+                "Choose another shortcut; most combinations with ⌃ and ⌥ are available."
             case .failed:
-                "Prova con una combinazione diversa."
+                "Try a different shortcut."
             }
         }
     }

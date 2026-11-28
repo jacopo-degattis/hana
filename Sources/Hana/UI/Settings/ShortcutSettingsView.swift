@@ -9,16 +9,16 @@ struct ShortcutSettingsView: View {
         @Bindable var settings = environment.settings
 
         SettingsPane(
-            title: "Scorciatoia",
-            subtitle: "Come chiami Hana e come le dici che hai finito."
+            title: "Shortcut",
+            subtitle: "Choose how to activate Hana and finish speaking."
         ) {
             SettingsCard(
-                title: "Combinazione",
-                footnote: "Hana non chiede il permesso di Accessibilità: la scorciatoia è registrata a livello di sistema, quindi funziona da qualunque applicazione senza controllare cosa digiti."
+                title: "Key combination",
+                footnote: "Hana registers its shortcut with macOS and does not need Accessibility permission or monitor your typing."
             ) {
                 SettingsRow(
-                    title: "Scorciatoia globale",
-                    subtitle: "Funziona anche quando Hana non è in primo piano.",
+                    title: "Global shortcut",
+                    subtitle: "Works even when Hana is not in the foreground.",
                     symbolName: "command"
                 ) {
                     KeyComboRecorderView(
@@ -51,7 +51,7 @@ struct ShortcutSettingsView: View {
                 }
             }
 
-            SettingsCard(title: "Come inizia e finisce una richiesta") {
+            SettingsCard(title: "How a request starts and ends") {
                 Picker("", selection: $settings.behavior.activationMode) {
                     ForEach(ActivationMode.allCases) { mode in
                         Label(mode.title, systemImage: mode.symbolName).tag(mode)
@@ -68,11 +68,11 @@ struct ShortcutSettingsView: View {
 
             if settings.behavior.activationMode == .voiceActivity {
                 SettingsCard(
-                    title: "Rilevamento del silenzio",
-                    footnote: "Hana aspetta che tu abbia parlato almeno mezzo secondo prima di contare una pausa: così una riflessione non fa partire la richiesta a metà."
+                    title: "Silence detection",
+                    footnote: "Hana waits until you have spoken for at least half a second before counting silence."
                 ) {
                     SettingsRow(
-                        title: "Silenzio prima di inviare",
+                        title: "Silence before sending",
                         subtitle: String(format: "%.1f secondi", settings.behavior.silenceTimeout)
                     ) {
                         Slider(value: $settings.behavior.silenceTimeout, in: 0.6...4, step: 0.1)
@@ -80,8 +80,8 @@ struct ShortcutSettingsView: View {
                     }
 
                     SettingsRow(
-                        title: "Sensibilità",
-                        subtitle: "Più alta significa che basta parlare piano."
+                        title: "Sensitivity",
+                        subtitle: "Higher sensitivity detects quieter speech."
                     ) {
                         Slider(value: $settings.behavior.vadSensitivity, in: 0...1)
                             .frame(width: 180)

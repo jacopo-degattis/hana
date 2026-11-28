@@ -70,13 +70,13 @@ final class FoundationModelsClient: LLMClient {
         switch model.availability {
         case .available:
             return .success(
-                "Modello di Apple disponibile",
-                detail: "Gira sul Mac: nessuna chiave, nessuna connessione."
+                "Apple model available",
+                detail: "Runs on your Mac without an API key or connection."
             )
         case .unavailable(let reason):
             return ConnectionReport(
                 outcome: .failure,
-                headline: "Modello di Apple non disponibile",
+                headline: "Apple model unavailable",
                 suggestion: Self.suggestion(for: reason)
             )
         }
@@ -105,7 +105,7 @@ final class FoundationModelsClient: LLMClient {
     private static func describe(_ availability: SystemLanguageModel.Availability) -> String {
         switch availability {
         case .available:
-            "disponibile"
+            "available"
         case .unavailable(let reason):
             suggestion(for: reason)
         }
@@ -114,13 +114,13 @@ final class FoundationModelsClient: LLMClient {
     private static func suggestion(for reason: SystemLanguageModel.Availability.UnavailableReason) -> String {
         switch reason {
         case .deviceNotEligible:
-            "Questo Mac non supporta il modello di Apple. Scegli un provider compatibile con OpenAI."
+            "This Mac does not support the Apple model. Choose an OpenAI-compatible provider."
         case .appleIntelligenceNotEnabled:
-            "Attiva Apple Intelligence in Impostazioni di Sistema per usare questo provider."
+            "Enable Apple Intelligence in System Settings to use this provider."
         case .modelNotReady:
-            "Il modello si sta ancora preparando: riprova fra qualche minuto."
+            "The model is still preparing. Try again in a few minutes."
         @unknown default:
-            "Il modello di Apple non è utilizzabile adesso. Scegli un altro provider."
+            "The Apple model is unavailable. Choose another provider."
         }
     }
 }

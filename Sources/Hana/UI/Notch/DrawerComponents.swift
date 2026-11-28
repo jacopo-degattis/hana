@@ -15,7 +15,7 @@ struct LiveTranscriptView: View {
         if finalized.isEmpty, volatile.isEmpty {
             HStack(spacing: 7) {
                 PulsingDot(color: Theme.Status.recording)
-                Text("Parla pure…")
+                Text("Go ahead, speak…")
                     .font(Theme.Font.overlayBody())
                     .foregroundStyle(Theme.Notch.textTertiary)
             }
@@ -41,7 +41,7 @@ struct LiveTranscriptView: View {
     }
 }
 
-/// "Sto pensando…" con il tempo che passa.
+/// "Thinking…" con il tempo che passa.
 ///
 /// Il conto dei secondi non e' decorazione: senza, un modello lento sembra un'app
 /// bloccata, e si finisce per premere di nuovo la scorciatoia.
@@ -61,11 +61,11 @@ struct ThinkingLine: View {
     }
 
     private func message(at date: Date) -> String {
-        guard let startedAt else { return "Sto pensando…" }
+        guard let startedAt else { return "Thinking…" }
         let seconds = Int(date.timeIntervalSince(startedAt).rounded())
-        if seconds < 3 { return "Sto pensando…" }
-        if seconds < 10 { return "Sto pensando… \(seconds)s" }
-        return "Sto ancora pensando… \(seconds)s"
+        if seconds < 3 { return "Thinking…" }
+        if seconds < 10 { return "Thinking… \(seconds)s" }
+        return "Still thinking… \(seconds)s"
     }
 }
 
@@ -121,12 +121,12 @@ struct FailureSummary: View {
 
                 HStack(spacing: 8) {
                     if failure.isRetryable {
-                        Button("Riprova") { actions.retry() }
+                        Button("Try again") { actions.retry() }
                             .buttonStyle(.borderedProminent)
                             .controlSize(.small)
                     }
                     if failure.settingsSection != nil {
-                        Button("Apri impostazioni") { actions.openSettings(failure.settingsSection) }
+                        Button("Open settings") { actions.openSettings(failure.settingsSection) }
                             .controlSize(.small)
                     }
                 }
@@ -155,7 +155,7 @@ struct ReasoningDisclosure: View {
                 HStack(spacing: 5) {
                     Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
                         .font(.system(size: 9, weight: .bold))
-                    Text("Ragionamento")
+                    Text("Reasoning")
                         .font(Theme.Font.overlayCaption(11))
                 }
                 .foregroundStyle(Theme.Notch.textTertiary)
@@ -205,9 +205,9 @@ struct SearchStatusLine: View {
     }
 
     private func message(at date: Date) -> String {
-        guard let startedAt else { return "Cerco «\(query)»" }
+        guard let startedAt else { return "Searching for «\(query)»" }
         let seconds = Int(date.timeIntervalSince(startedAt).rounded())
-        return seconds < 3 ? "Cerco «\(query)»" : "Cerco «\(query)» · \(seconds)s"
+        return seconds < 3 ? "Searching for «\(query)»" : "Searching for «\(query)» · \(seconds)s"
     }
 }
 
@@ -221,7 +221,7 @@ struct SourcesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(sources.count == 1 ? "Fonte" : "Fonti")
+            Text(sources.count == 1 ? "Source" : "Sources")
                 .font(Theme.Font.overlayCaption(10.5))
                 .foregroundStyle(Theme.Notch.textTertiary)
                 .textCase(.uppercase)

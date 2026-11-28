@@ -27,10 +27,10 @@ enum MainMenu {
         let item = NSMenuItem()
         let menu = NSMenu(title: "Hana")
 
-        menu.addItem(withTitle: "Informazioni su Hana", action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: "About Hana", action: nil, keyEquivalent: "")
 
         let settings = menu.addItem(
-            withTitle: "Impostazioni…",
+            withTitle: "Settings…",
             action: settingsAction,
             keyEquivalent: ","
         )
@@ -39,18 +39,18 @@ enum MainMenu {
         menu.addItem(.separator())
 
         menu.addItem(
-            withTitle: "Nascondi Hana",
+            withTitle: "Hide Hana",
             action: #selector(NSApplication.hide(_:)),
             keyEquivalent: "h"
         )
         let hideOthers = menu.addItem(
-            withTitle: "Nascondi gli altri",
+            withTitle: "Hide Others",
             action: #selector(NSApplication.hideOtherApplications(_:)),
             keyEquivalent: "h"
         )
         hideOthers.keyEquivalentModifierMask = [.command, .option]
         menu.addItem(
-            withTitle: "Mostra tutto",
+            withTitle: "Show All",
             action: #selector(NSApplication.unhideAllApplications(_:)),
             keyEquivalent: ""
         )
@@ -58,7 +58,7 @@ enum MainMenu {
         menu.addItem(.separator())
 
         menu.addItem(
-            withTitle: "Esci da Hana",
+            withTitle: "Quit Hana",
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )
@@ -71,18 +71,18 @@ enum MainMenu {
 
     private static func editMenuItem() -> NSMenuItem {
         let item = NSMenuItem()
-        let menu = NSMenu(title: "Modifica")
+        let menu = NSMenu(title: "Edit")
 
-        menu.addItem(withTitle: "Annulla", action: Selector(("undo:")), keyEquivalent: "z")
-        let redo = menu.addItem(withTitle: "Ripeti", action: Selector(("redo:")), keyEquivalent: "z")
+        menu.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+        let redo = menu.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "z")
         redo.keyEquivalentModifierMask = [.command, .shift]
 
         menu.addItem(.separator())
 
-        menu.addItem(withTitle: "Taglia", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        menu.addItem(withTitle: "Copia", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        menu.addItem(withTitle: "Incolla", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        menu.addItem(withTitle: "Seleziona tutto", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        menu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        menu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        menu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        menu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
 
         item.submenu = menu
         return item
@@ -92,15 +92,15 @@ enum MainMenu {
 
     private static func windowMenuItem() -> NSMenuItem {
         let item = NSMenuItem()
-        let menu = NSMenu(title: "Finestra")
+        let menu = NSMenu(title: "Window")
 
         menu.addItem(
-            withTitle: "Riduci a icona",
+            withTitle: "Minimize",
             action: #selector(NSWindow.performMiniaturize(_:)),
             keyEquivalent: "m"
         )
         menu.addItem(
-            withTitle: "Chiudi",
+            withTitle: "Close",
             action: #selector(NSWindow.performClose(_:)),
             keyEquivalent: "w"
         )

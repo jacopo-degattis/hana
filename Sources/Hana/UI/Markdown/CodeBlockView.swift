@@ -47,7 +47,7 @@ struct CodeBlockView: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            Text(language?.capitalized ?? "Codice")
+            Text(language?.capitalized ?? "Code")
                 .font(Theme.Font.overlayCaption(10.5))
                 .foregroundStyle(style.secondaryColor)
 
@@ -66,13 +66,13 @@ struct CodeBlockView: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: didCopy ? "checkmark" : "doc.on.doc")
-                    Text(didCopy ? "Copiato" : "Copia")
+                    Text(didCopy ? "Copied" : "Copy")
                 }
                 .font(Theme.Font.overlayCaption(10.5))
                 .foregroundStyle(didCopy ? Theme.Status.success : style.secondaryColor)
             }
             .buttonStyle(.plain)
-            .help("Copia il blocco di codice")
+            .help("Copy code block")
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 6)

@@ -100,7 +100,7 @@ final class SessionCoordinator {
         Cerca sul web e restituisce i risultati più pertinenti, con titolo,         indirizzo e un estratto del contenuto. Usalo quando la risposta dipende         da fatti recenti, da dati che cambiano nel tempo (prezzi, notizie,         versioni, classifiche) o da qualcosa che non puoi sapere con certezza.         Non usarlo per domande a cui sai già rispondere.
         """,
         parameterName: searchQueryParameter,
-        parameterDescription: "Le parole da cercare, nella lingua della domanda"
+        parameterDescription: "Search terms in the language of the question"
     )
 
     /// Identifica la sessione corrente. Ogni risultato che arriva da una sessione
@@ -445,9 +445,9 @@ final class SessionCoordinator {
             // piu' che il modello: dirlo aiuta a cercare nel posto giusto.
             if !capture.didHearAnything {
                 setPhase(.failed(SessionFailure(
-                    title: "Il microfono non ha sentito niente",
-                    message: "La registrazione è finita senza che arrivasse alcun suono.",
-                    suggestion: "Controlla che il microfono giusto sia selezionato in Impostazioni di Sistema > Audio, e che non sia muto.",
+                    title: "No microphone audio detected",
+                    message: "Recording ended without audio.",
+                    suggestion: "Check the microphone and mute settings in System Settings > Sound.",
                     isRetryable: true
                 )))
             } else {
@@ -530,9 +530,9 @@ final class SessionCoordinator {
                   calls.contains(where: { $0.name == Self.searchToolName }) else {
                 if answer.isEmpty {
                     setPhase(.failed(SessionFailure(
-                        title: "Il modello ha chiesto qualcosa che non so fare",
+                        title: "The model requested an unavailable action",
                         message: "Ha chiesto di usare «\(calls.first?.name ?? "?")», che Hana non ha a disposizione.",
-                        suggestion: "Controlla che la ricerca sia attiva nella scheda Ricerca delle impostazioni.",
+                        suggestion: "Check that web search is enabled in Search settings.",
                         settingsSection: .search
                     )))
                     return
@@ -574,7 +574,7 @@ final class SessionCoordinator {
     private func search(query: String, token: UUID) async -> String {
         let searchSettings = settings.search
         guard searchSettings.isConfigured(keychain: keychain) else {
-            return "La ricerca non è configurata. Rispondi con quello che sai e dillo."
+            return "Web search is not configured. Answer from what you know and say so."
         }
 
         setPhase(.searching(startedAt: Date(), query: query))
@@ -758,7 +758,7 @@ final class SessionCoordinator {
     private func failure(from error: Error, section: SettingsSection?) -> SessionFailure {
         let suggestion = (error as? LocalizedError)?.recoverySuggestion
         return SessionFailure(
-            title: "Qualcosa non ha funzionato",
+            title: "Something went wrong",
             message: error.localizedDescription,
             suggestion: suggestion,
             isRetryable: true,

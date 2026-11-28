@@ -397,7 +397,7 @@ final class NotchOverlayController {
         case .preparing:
             return chrome + 18
         case .listening, .finalizing:
-            let text = session.liveTranscript.isEmpty ? "Parla pure…" : session.liveTranscript
+            let text = session.liveTranscript.isEmpty ? "Go ahead, speak…" : session.liveTranscript
             return chrome + measuredTextHeight(text, width: contentWidth, lineLimit: lineLimit)
         case .searching:
             return chrome + 18 + measuredTextHeight("x", width: contentWidth, lineLimit: 1)

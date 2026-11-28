@@ -9,7 +9,7 @@ enum ProviderKind: String, Codable, Sendable, CaseIterable {
 
     var title: String {
         switch self {
-        case .openAICompatible: "Compatibile OpenAI"
+        case .openAICompatible: "OpenAI-compatible"
         case .appleOnDevice: "Apple on-device"
         }
     }
@@ -64,7 +64,7 @@ extension ProviderPreset {
             "HTTP-Referer": "https://github.com/hana",
             "X-Title": "Hana",
         ],
-        note: "Un'unica chiave per moltissimi modelli, anche gratuiti."
+        note: "One API key for many models, including free ones."
     )
 
     static let all: [ProviderPreset] = [
@@ -75,7 +75,7 @@ extension ProviderPreset {
             baseURL: "https://opencode.ai/inference/go/openai/v1",
             defaultModel: "glm-5.3-flash",
             docsURL: "https://opencode.ai/docs/console/go/",
-            note: "Richiede un abbonamento OpenCode Go e la relativa chiave. Il servizio è pensato per agenti di programmazione."
+            note: "Requires an OpenCode Go subscription and API key. The service is intended for coding agents."
         ),
         ProviderPreset(
             id: "openai",
@@ -90,7 +90,7 @@ extension ProviderPreset {
             baseURL: "https://api.groq.com/openai/v1",
             defaultModel: "llama-3.3-70b-versatile",
             docsURL: "https://console.groq.com/keys",
-            note: "Molto veloce: le risposte arrivano quasi subito."
+            note: "Fast responses."
         ),
         ProviderPreset(
             id: "deepseek",
@@ -127,7 +127,7 @@ extension ProviderPreset {
             defaultModel: "llama3.2",
             requiresKey: false,
             docsURL: "https://ollama.com",
-            note: "Gira sul tuo Mac: niente chiave, niente rete."
+            note: "Runs on your Mac without an API key or network."
         ),
         ProviderPreset(
             id: "lmstudio",
@@ -136,7 +136,7 @@ extension ProviderPreset {
             defaultModel: "local-model",
             requiresKey: false,
             docsURL: "https://lmstudio.ai",
-            note: "Gira sul tuo Mac: niente chiave, niente rete."
+            note: "Runs on your Mac without an API key or network."
         ),
         ProviderPreset(
             id: "apple",
@@ -145,7 +145,7 @@ extension ProviderPreset {
             baseURL: "",
             defaultModel: "system",
             requiresKey: false,
-            note: "Il modello di Apple che gira sul Mac. Gratis, offline, senza chiave."
+            note: "Apple’s on-device model, free and offline without an API key."
         ),
         ProviderPreset(
             id: "custom",
@@ -153,7 +153,7 @@ extension ProviderPreset {
             baseURL: "",
             defaultModel: "",
             requiresKey: false,
-            note: "Qualunque endpoint compatibile con OpenAI."
+            note: "Any OpenAI-compatible endpoint."
         ),
     ]
 

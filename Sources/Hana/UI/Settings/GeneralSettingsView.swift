@@ -12,13 +12,13 @@ struct GeneralSettingsView: View {
         @Bindable var settings = environment.settings
 
         SettingsPane(
-            title: "Generale",
-            subtitle: "Come si avvia Hana e come si comporta mentre lavora."
+            title: "General",
+            subtitle: "Choose how Hana starts and behaves."
         ) {
-            SettingsCard(title: "Avvio") {
+            SettingsCard(title: "Startup") {
                 SettingsRow(
-                    title: "Apri Hana all'accesso",
-                    subtitle: "Hana si avvia da sola e resta nella barra dei menu, pronta alla scorciatoia.",
+                    title: "Open Hana at login",
+                    subtitle: "Hana starts automatically and stays in the menu bar.",
                     symbolName: "power"
                 ) {
                     Toggle("", isOn: $launchAtLogin)
@@ -32,8 +32,8 @@ struct GeneralSettingsView: View {
                     InlineNotice(
                         symbolName: "exclamationmark.triangle",
                         tint: Theme.Status.warning,
-                        message: "macOS deve ancora approvare l'elemento di login.",
-                        actionTitle: "Apri Impostazioni di Sistema",
+                        message: "macOS still needs to approve the login item.",
+                        actionTitle: "Open System Settings",
                         action: { LaunchAtLogin.openSystemSettings() }
                     )
                 }
@@ -47,25 +47,25 @@ struct GeneralSettingsView: View {
                 }
             }
 
-            SettingsCard(title: "Durante una sessione") {
-                Toggle("Suoni di inizio e fine registrazione", isOn: $settings.behavior.playSounds)
-                Toggle("Feedback aptico", isOn: $settings.behavior.hapticsEnabled)
-                Toggle("Mostra un pallino accanto al notch anche quando è inattiva", isOn: $settings.behavior.showIdleDot)
+            SettingsCard(title: "During a session") {
+                Toggle("Play sounds when recording starts and stops", isOn: $settings.behavior.playSounds)
+                Toggle("Haptic feedback", isOn: $settings.behavior.hapticsEnabled)
+                Toggle("Show a dot next to the notch while idle", isOn: $settings.behavior.showIdleDot)
             }
 
             SettingsCard(
-                title: "Permessi",
-                footnote: "Hana trascrive con il modello di dettatura locale di macOS: l'audio non lascia il tuo Mac."
+                title: "Permissions",
+                footnote: "Hana uses the local macOS dictation model; audio stays on your Mac."
             ) {
                 PermissionRow(
-                    title: "Microfono",
+                    title: "Microphone",
                     symbolName: "mic",
                     status: environment.permissions.microphone,
                     onRequest: { Task { await environment.permissions.requestMicrophone() } },
                     onOpenSettings: { environment.permissions.openMicrophoneSettings() }
                 )
                 PermissionRow(
-                    title: "Dettatura",
+                    title: "Dictation",
                     symbolName: "waveform",
                     status: environment.permissions.speech,
                     onRequest: { Task { await environment.permissions.requestSpeech() } },
@@ -74,14 +74,14 @@ struct GeneralSettingsView: View {
             }
 
             SettingsCard(
-                title: "Manutenzione",
-                footnote: "Le chiavi API non vengono toccate: restano nel Portachiavi."
+                title: "Maintenance",
+                footnote: "API keys remain in Keychain."
             ) {
                 HStack(spacing: 10) {
-                    Button("Ripristina le impostazioni predefinite") {
+                    Button("Restore default settings") {
                         environment.settings.resetToDefaults()
                     }
-                    Button("Rivedi la guida introduttiva") {
+                    Button("Review the introduction") {
                         OnboardingWindowController.shared.show()
                     }
                 }
@@ -119,11 +119,11 @@ struct PermissionRow: View {
                 StatusPill(status: status)
                 switch status {
                 case .notDetermined:
-                    Button("Consenti", action: onRequest)
+                    Button("Allow", action: onRequest)
                         .buttonStyle(.borderedProminent)
                         .controlSize(.small)
                 case .denied:
-                    Button("Apri Impostazioni", action: onOpenSettings)
+                    Button("Open Settings", action: onOpenSettings)
                         .controlSize(.small)
                 case .granted, .restricted:
                     EmptyView()

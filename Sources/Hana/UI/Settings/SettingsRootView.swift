@@ -15,14 +15,14 @@ enum SettingsSection: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: "Generale"
+        case .general: "General"
         case .providers: "Provider"
-        case .transcription: "Trascrizione"
-        case .search: "Ricerca"
-        case .shortcut: "Scorciatoia"
-        case .appearance: "Aspetto"
-        case .history: "Storico"
-        case .about: "Informazioni"
+        case .transcription: "Transcription"
+        case .search: "Search"
+        case .shortcut: "Shortcut"
+        case .appearance: "Appearance"
+        case .history: "History"
+        case .about: "About"
         }
     }
 

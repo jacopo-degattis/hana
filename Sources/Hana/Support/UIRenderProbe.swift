@@ -313,7 +313,7 @@ enum UIRenderProbe {
 @MainActor
 final class FailingLLMClient: LLMClient {
     func stream(_ request: LLMRequest) -> AsyncThrowingStream<LLMDelta, Error> {
-        AsyncThrowingStream { $0.finish(throwing: LLMError.unauthorized("La chiave API non è stata accettata.")) }
+        AsyncThrowingStream { $0.finish(throwing: LLMError.unauthorized("The API key was rejected.")) }
     }
     func listModels() async throws -> [String] { [] }
     func probe() async -> ConnectionReport { .failure(LLMError.missingAPIKey) }
@@ -362,7 +362,7 @@ private struct MenuBarStrip: View {
                     Image(systemName: "apple.logo")
                     Text("Finder").font(.system(size: 12, weight: .medium))
                     Text("File").font(.system(size: 12))
-                    Text("Modifica").font(.system(size: 12))
+                    Text("Edit").font(.system(size: 12))
                 }
                 Spacer()
                 HStack(spacing: 12) {
@@ -419,22 +419,22 @@ private struct SettingsComponentsSample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            Text("Generale")
+            Text("General")
                 .font(Theme.Font.settingsTitle(20))
 
             SettingsCard(
-                title: "Avvio",
+                title: "Startup",
                 footnote: "Le note sotto i gruppi spiegano cosa succede, senza occupare spazio nella riga."
             ) {
                 SettingsRow(
-                    title: "Apri Hana all'accesso",
+                    title: "Open Hana at login",
                     subtitle: "Hana si avvia da sola e resta nella barra dei menu.",
                     symbolName: "power"
                 ) {
                     Toggle("", isOn: $toggle).labelsHidden()
                 }
 
-                SettingsRow(title: "Indirizzo", subtitle: "Di solito termina con /v1", symbolName: "link") {
+                SettingsRow(title: "Address", subtitle: "Usually ends in /v1", symbolName: "link") {
                     TextField("https://…/v1", text: $text)
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 220)
@@ -444,7 +444,7 @@ private struct SettingsComponentsSample: View {
                     Slider(value: .constant(0.7), in: 0...2).frame(width: 180)
                 }
 
-                SettingsRow(title: "Microfono", symbolName: "mic") {
+                SettingsRow(title: "Microphone", symbolName: "mic") {
                     HStack(spacing: 8) {
                         StatusPill(status: .granted)
                         StatusPill(status: .denied)
@@ -452,7 +452,7 @@ private struct SettingsComponentsSample: View {
                     }
                 }
 
-                SettingsRow(title: "Scorciatoia globale", symbolName: "command") {
+                SettingsRow(title: "Global shortcut", symbolName: "command") {
                     KeyComboRecorderView(combo: $combo)
                 }
 
@@ -465,7 +465,7 @@ private struct SettingsComponentsSample: View {
                 )
 
                 ConnectionReportView(report: .success(
-                    "Connessione riuscita",
+                    "Connection successful",
                     detail: "Risposta in 312 ms · 214 modelli disponibili",
                     latency: 0.312,
                     modelCount: 214

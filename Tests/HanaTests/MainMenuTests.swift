@@ -30,7 +30,7 @@ struct MainMenuTests {
     func editMenuHasStandardShortcuts() throws {
         let mainMenu = menu()
 
-        let edit = try #require(mainMenu.items.compactMap(\.submenu).first { $0.title == "Modifica" })
+        let edit = try #require(mainMenu.items.compactMap(\.submenu).first { $0.title == "Edit" })
 
         let expected: [(Selector, String)] = [
             (#selector(NSText.cut(_:)), "x"),
@@ -54,14 +54,14 @@ struct MainMenuTests {
 
     @Test("Annulla e ripeti sono raggiungibili")
     func undoRedoArePresent() {
-        let edit = menu().items.compactMap(\.submenu).first { $0.title == "Modifica" }
+        let edit = menu().items.compactMap(\.submenu).first { $0.title == "Edit" }
         #expect(edit?.items.contains { $0.action == Selector(("undo:")) } == true)
         #expect(edit?.items.contains { $0.action == Selector(("redo:")) } == true)
     }
 
     @Test("Ci sono i comandi per chiudere e ridurre la finestra")
     func windowMenuHasCloseAndMinimize() {
-        let window = menu().items.compactMap(\.submenu).first { $0.title == "Finestra" }
+        let window = menu().items.compactMap(\.submenu).first { $0.title == "Window" }
         #expect(window?.items.contains { $0.action == #selector(NSWindow.performClose(_:)) } == true)
         #expect(window?.items.contains { $0.action == #selector(NSWindow.performMiniaturize(_:)) } == true)
     }

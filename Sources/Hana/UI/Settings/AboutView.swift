@@ -12,8 +12,8 @@ struct AboutView: View {
 
     var body: some View {
         SettingsPane(
-            title: "Informazioni",
-            subtitle: "Hana ascolta, trascrive sul Mac e chiede la risposta al modello che scegli tu."
+            title: "About",
+            subtitle: "Hana listens, transcribes on your Mac, and sends your request to the model you choose."
         ) {
             SettingsCard {
                 HStack(spacing: 14) {
@@ -28,15 +28,15 @@ struct AboutView: View {
                 }
             }
 
-            SettingsCard(title: "Dove stanno i tuoi dati") {
+            SettingsCard(title: "Where your data is stored") {
                 PathRow(
-                    title: "Impostazioni e storico",
+                    title: "Settings and history",
                     path: AppPaths.supportDirectory.path,
                     revealPath: AppPaths.supportDirectory
                 )
                 SettingsRow(
-                    title: "Chiavi API",
-                    subtitle: "Nel Portachiavi di macOS, mai su disco in chiaro.",
+                    title: "API keys",
+                    subtitle: "In the macOS Keychain, never in plain text on disk.",
                     symbolName: "key"
                 ) {
                     EmptyView()
@@ -44,26 +44,26 @@ struct AboutView: View {
             }
 
             SettingsCard(
-                title: "Come funziona",
-                footnote: "L'unica cosa che esce dal Mac è la richiesta che invii al provider che hai scelto."
+                title: "How it works",
+                footnote: "Only your request is sent to your chosen provider."
             ) {
                 Text("""
-                La voce viene trascritta con il modello di dettatura di Apple, in locale. \
-                Il testo che ne risulta viene inviato all'endpoint compatibile OpenAI che \
-                hai configurato, e la risposta arriva in streaming nella tendina del notch.
+                Speech is transcribed locally using Apple's dictation model. \
+                The resulting text is sent to your configured OpenAI-compatible endpoint, \
+                and the response streams into the panel below the notch.
                 """)
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             }
 
-            SettingsCard(title: "Diagnostica") {
+            SettingsCard(title: "Diagnostics") {
                 SettingsRow(
                     title: "Log",
-                    subtitle: "Per seguirli dal Terminale.",
+                    subtitle: "View logs in Terminal.",
                     symbolName: "doc.text.magnifyingglass"
                 ) {
-                    Button("Copia comando") {
+                    Button("Copy command") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(AppPaths.logHint, forType: .string)
                     }
@@ -87,7 +87,7 @@ struct PathRow: View {
 
     var body: some View {
         SettingsRow(title: title, subtitle: path, symbolName: "folder") {
-            Button("Mostra nel Finder") {
+            Button("Show in Finder") {
                 NSWorkspace.shared.activateFileViewerSelecting([revealPath])
             }
             .controlSize(.small)

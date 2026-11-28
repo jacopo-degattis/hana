@@ -27,10 +27,10 @@ enum SessionPhase: Equatable, Sendable {
 
         var message: String {
             switch self {
-            case .permissions: "Servono i permessi"
-            case .downloadingModel: "Scarico il modello di dettatura"
-            case .warmup: "Preparo il modello"
-            case .connecting: "Contatto il modello"
+            case .permissions: "Permissions required"
+            case .downloadingModel: "Downloading dictation model"
+            case .warmup: "Preparing model"
+            case .connecting: "Connecting to model"
             }
         }
     }
@@ -114,27 +114,27 @@ struct SessionFailure: Equatable, Sendable {
 
     static func emptyTranscript() -> SessionFailure {
         SessionFailure(
-            title: "Non ho sentito nulla",
-            message: "La registrazione è finita senza voce riconoscibile.",
-            suggestion: "Controlla che il microfono giusto sia selezionato in Impostazioni di Sistema > Audio, poi riprova.",
+            title: "No speech detected",
+            message: "Recording ended without recognizable speech.",
+            suggestion: "Check the microphone in System Settings > Sound and try again.",
             isRetryable: true
         )
     }
 
     static func noPermissions() -> SessionFailure {
         SessionFailure(
-            title: "Manca un permesso",
-            message: "Hana non può ascoltare senza accesso al microfono e alla dettatura.",
-            suggestion: "Concedili dalla scheda Generale delle impostazioni.",
+            title: "Permission required",
+            message: "Hana needs microphone and speech recognition access.",
+            suggestion: "Grant permissions in General settings.",
             settingsSection: .general
         )
     }
 
     static func notConfigured() -> SessionFailure {
         SessionFailure(
-            title: "Nessun modello configurato",
-            message: "Hana non sa a chi chiedere la risposta.",
-            suggestion: "Scegli un provider e un modello nella scheda Provider.",
+            title: "No model configured",
+            message: "Hana needs a provider to answer.",
+            suggestion: "Choose a provider and model in Provider settings.",
             settingsSection: .providers
         )
     }

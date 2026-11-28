@@ -85,7 +85,7 @@ final class AppEnvironment {
             NSApp.terminate(nil)
         }
         menuBar.statusText = { [weak self] in
-            self?.statusText ?? "Pronta"
+            self?.statusText ?? "Ready"
         }
         menuBar.isBusy = { [weak self] in
             self?.session.phase.isBusy ?? false
@@ -135,14 +135,14 @@ final class AppEnvironment {
 
     var statusText: String {
         switch session.phase {
-        case .idle: "Pronta"
+        case .idle: "Ready"
         case .preparing(let reason): reason.message
-        case .listening: "Ti ascolto…"
-        case .finalizing: "Trascrivo…"
-        case .thinking: "Sto pensando…"
-        case .searching(_, let query): "Cerco «\(query)»"
-        case .streaming: "Sto scrivendo…"
-        case .answered: "Risposta pronta"
+        case .listening: "Listening…"
+        case .finalizing: "Transcribing…"
+        case .thinking: "Thinking…"
+        case .searching(_, let query): "Searching for «\(query)»"
+        case .streaming: "Writing…"
+        case .answered: "Response ready"
         case .failed(let failure): failure.title
         }
     }

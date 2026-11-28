@@ -80,21 +80,21 @@ struct DrawerHeaderView: View {
     private var statusText: String {
         switch session.phase {
         case .idle:
-            "Pronta"
+            "Ready"
         case .preparing(let reason):
             reason.message
         case .listening:
-            "Ti ascolto"
+            "Listening"
         case .finalizing:
-            "Un attimo…"
+            "One moment…"
         case .thinking:
-            "Sto pensando…"
+            "Thinking…"
         case .searching(_, let query):
-            "Cerco «\(query)»"
+            "Searching for «\(query)»"
         case .streaming:
-            "Sto scrivendo…"
+            "Writing…"
         case .answered:
-            ui.isExpanded ? "Risposta" : "Risposta pronta"
+            ui.isExpanded ? "Response" : "Response ready"
         case .failed(let failure):
             failure.title
         }
@@ -116,28 +116,28 @@ struct DrawerHeaderView: View {
                 HeaderButton(
                     symbolName: didCopy ? "checkmark" : "doc.on.doc",
                     tint: didCopy ? Theme.Status.success : nil,
-                    help: "Copia la risposta"
+                    help: "Copy response"
                 ) {
                     copyAnswer()
                 }
             }
 
             if ui.isExpanded, !session.activeTranscript.isEmpty {
-                HeaderButton(symbolName: "arrow.clockwise", help: "Rigenera la risposta") {
+                HeaderButton(symbolName: "arrow.clockwise", help: "Regenerate response") {
                     actions.regenerate()
                 }
             }
 
             HeaderButton(
                 symbolName: ui.isExpanded ? "chevron.up" : "chevron.down",
-                help: ui.isExpanded ? "Riduci" : "Apri per leggere tutto"
+                help: ui.isExpanded ? "Collapse" : "Expand to read more"
             ) {
                 ui.isExpanded ? actions.collapse() : actions.expand()
             }
 
             HeaderButton(
                 symbolName: session.phase.isBusy ? "stop.fill" : "xmark",
-                help: session.phase.isBusy ? "Interrompi la richiesta" : "Scarta"
+                help: session.phase.isBusy ? "Stop request" : "Dismiss"
             ) {
                 actions.dismiss()
             }

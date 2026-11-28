@@ -22,71 +22,71 @@ enum LLMError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .notConfigured:
-            "Nessun provider configurato."
+            "No provider configured."
         case .missingAPIKey:
-            "Manca la chiave API."
+            "API key missing."
         case .invalidURL(let value):
-            "L'indirizzo del provider non è valido: \(value)"
+            "Invalid provider address: \(value)"
         case .unauthorized(let message):
-            message ?? "La chiave API non è stata accettata."
+            message ?? "The API key was rejected."
         case .forbidden(let message):
-            message ?? "Il provider ha rifiutato la richiesta."
+            message ?? "The provider rejected the request."
         case .notFound(let message):
-            message ?? "Il modello o l'endpoint non esiste."
+            message ?? "The model or endpoint does not exist."
         case .rateLimited:
-            "Il provider sta ricevendo troppe richieste."
+            "The provider is receiving too many requests."
         case .serverError(let status, let message):
-            message ?? "Il provider ha risposto con un errore (\(status))."
+            message ?? "The provider returned an error (\(status))."
         case .network(let error):
-            "Non riesco a raggiungere il provider: \(error.localizedDescription)"
+            "Could not reach the provider: \(error.localizedDescription)"
         case .decoding(let detail):
-            "La risposta del provider non ha il formato atteso: \(detail)"
+            "Unexpected provider response: \(detail)"
         case .emptyResponse:
-            "Il modello ha risposto con un messaggio vuoto."
+            "The model returned an empty response."
         case .modelUnavailable(let reason):
-            "Il modello non è disponibile: \(reason)"
+            "The model is unavailable: \(reason)"
         }
     }
 
     var recoverySuggestion: String? {
         switch self {
         case .notConfigured:
-            "Scegli un provider nella scheda Provider delle impostazioni."
+            "Choose a provider in Settings."
         case .missingAPIKey:
-            "Incolla la chiave API nella scheda Provider."
+            "Enter your API key in Provider settings."
         case .invalidURL:
-            "Controlla il campo «Indirizzo»: di solito è qualcosa come https://openrouter.ai/api/v1."
+            "Check the address, such as https://openrouter.ai/api/v1."
         case .unauthorized:
-            "Controlla di aver incollato la chiave intera e che sia ancora valida."
+            "Check that the complete API key is valid."
         case .forbidden:
-            "Il tuo account potrebbe non avere accesso a questo modello."
+            "Your account may not have access to this model."
         case .notFound:
-            "Controlla il nome del modello e l'indirizzo del provider: su questo server uno dei due non esiste."
+            "Check the model name and provider address."
         case .rateLimited(let retryAfter):
             if let retryAfter {
                 "Riprova fra \(Int(retryAfter.rounded())) secondi."
             } else {
-                "Aspetta qualche secondo e riprova, o passa a un altro modello."
+                "Wait a few seconds and retry, or choose another model."
             }
         case .serverError:
-            "Di solito è temporaneo: riprova fra poco."
+            "This is usually temporary. Try again shortly."
         case .network(let error):
             switch error.code {
             case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
-                "Controlla l'indirizzo del provider. Se è un server locale, verifica che sia in esecuzione."
+                "Check the provider address and ensure any local server is running."
             case .notConnectedToInternet:
-                "Sembra che il Mac non sia connesso a internet."
+                "Your Mac appears to be offline."
             case .timedOut:
-                "Il provider non ha risposto in tempo: riprova, o scegli un modello più veloce."
+                "The provider timed out. Retry or choose a faster model."
             default:
-                "Controlla la connessione e riprova."
+                "Check your connection and try again."
             }
         case .decoding:
-            "Di solito significa che l'indirizzo punta a qualcosa che non parla il dialetto di OpenAI."
+            "The address may not point to an OpenAI-compatible endpoint."
         case .emptyResponse:
-            "Riprova: a volte basta ripetere la richiesta."
+            "Try the request again."
         case .modelUnavailable:
-            "Scegli un altro modello nella scheda Provider."
+            "Choose another model in Provider settings."
         }
     }
 

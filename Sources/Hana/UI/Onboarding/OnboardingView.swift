@@ -20,9 +20,9 @@ struct OnboardingView: View {
 
         var title: String {
             switch self {
-            case .permissions: "Permessi"
-            case .provider: "Modello"
-            case .tryIt: "Prova"
+            case .permissions: "Permissions"
+            case .provider: "Model"
+            case .tryIt: "Try it"
             }
         }
     }
@@ -53,7 +53,7 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Hana")
                     .font(Theme.Font.settingsTitle(20))
-                Text("Premi una scorciatoia, parla, leggi la risposta dal notch.")
+                Text("Press a shortcut, speak, and read the response below the notch.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -88,24 +88,24 @@ struct OnboardingView: View {
     private var footer: some View {
         HStack {
             if step != .permissions {
-                Button("Indietro") {
+                Button("Back") {
                     withAnimation(Motion.content) { step = step.previous }
                 }
             }
 
             Spacer()
 
-            Button("Salta la guida") {
+            Button("Skip introduction") {
                 finish()
             }
             .controlSize(.small)
 
             if step == .tryIt {
-                Button("Fine") { finish() }
+                Button("Done") { finish() }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
             } else {
-                Button("Avanti") {
+                Button("Next") {
                     withAnimation(Motion.content) { step = step.next }
                 }
                 .buttonStyle(.borderedProminent)
@@ -135,20 +135,20 @@ private struct PermissionsStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             StepTitle(
-                "Servono due permessi",
-                detail: "Hana ascolta dal microfono e trascrive con il modello di dettatura di macOS. L'audio non lascia il tuo Mac: l'unica cosa che esce è il testo che decidi di inviare al modello."
+                "Two permissions are needed",
+                detail: "Hana uses your microphone and the local macOS dictation model. Audio stays on your Mac; only the text you send reaches the model."
             )
 
             VStack(spacing: 12) {
                 PermissionRow(
-                    title: "Microfono",
+                    title: "Microphone",
                     symbolName: "mic",
                     status: environment.permissions.microphone,
                     onRequest: { Task { await environment.permissions.requestMicrophone() } },
                     onOpenSettings: { environment.permissions.openMicrophoneSettings() }
                 )
                 PermissionRow(
-                    title: "Dettatura",
+                    title: "Dictation",
                     symbolName: "waveform",
                     status: environment.permissions.speech,
                     onRequest: { Task { await environment.permissions.requestSpeech() } },
@@ -165,10 +165,10 @@ private struct PermissionsStep: View {
                 InlineNotice(
                     symbolName: "checkmark.circle.fill",
                     tint: Theme.Status.success,
-                    message: "Tutto a posto: puoi passare avanti."
+                    message: "All set. You can continue."
                 )
             } else {
-                Button("Chiedi entrambi i permessi") {
+                Button("Request both permissions") {
                     Task { await environment.permissions.requestAll() }
                 }
                 .buttonStyle(.borderedProminent)
@@ -197,8 +197,8 @@ private struct ProviderStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             StepTitle(
-                "Scegli chi risponde",
-                detail: "Hana parla con qualunque endpoint compatibile con OpenAI. OpenRouter è il più comodo perché con una sola chiave dà accesso a moltissimi modelli."
+                "Choose a provider",
+                detail: "Hana supports OpenAI-compatible endpoints. OpenRouter provides access to many models with one key."
             )
 
             VStack(alignment: .leading, spacing: 14) {
@@ -218,7 +218,7 @@ private struct ProviderStep: View {
                 }
 
                 if preset.kind == .openAICompatible {
-                    SettingsRow(title: "Indirizzo", symbolName: "link") {
+                    SettingsRow(title: "Address", symbolName: "link") {
                         TextField("", text: .constant(preset.baseURL))
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 260)
@@ -229,19 +229,19 @@ private struct ProviderStep: View {
 
                 if preset.requiresKey {
                     SettingsRow(
-                        title: "Chiave API",
+                        title: "API key",
                         subtitle: preset.docsURL.map { "Si trova su \($0)" },
                         symbolName: "key"
                     ) {
-                        SecureField("incolla qui la chiave", text: $apiKey)
+                        SecureField("paste your API key", text: $apiKey)
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 260)
                             .onChange(of: apiKey) { _, _ in didSave = false }
                     }
                 }
 
-                SettingsRow(title: "Modello", symbolName: "cube") {
-                    TextField("nome-del-modello", text: $model)
+                SettingsRow(title: "Model", symbolName: "cube") {
+                    TextField("model-name", text: $model)
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 260)
                         .font(.system(size: 12, design: .monospaced))
@@ -261,17 +261,17 @@ private struct ProviderStep: View {
                     if isTesting {
                         HStack(spacing: 6) {
                             ProgressView().controlSize(.small)
-                            Text("Verifico…")
+                            Text("Checking…")
                         }
                     } else {
-                        Text("Verifica connessione")
+                        Text("Test connection")
                     }
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(isTesting)
 
                 if didSave {
-                    Label("Salvato", systemImage: "checkmark.circle.fill")
+                    Label("Saved", systemImage: "checkmark.circle.fill")
                         .font(.caption)
                         .foregroundStyle(Theme.Status.success)
                 }
@@ -345,14 +345,14 @@ private struct TryItStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             StepTitle(
-                "Prova adesso",
-                detail: "Premi la scorciatoia, di' qualcosa e guarda cosa succede ai lati del notch."
+                "Try it now",
+                detail: "Press the shortcut, say something, and watch the indicators beside the notch."
             )
 
             VStack(alignment: .leading, spacing: 14) {
                 SettingsRow(
-                    title: "La tua scorciatoia",
-                    subtitle: "Funziona da qualunque applicazione, senza chiedere altri permessi.",
+                    title: "Your shortcut",
+                    subtitle: "Works from any application without additional permissions.",
                     symbolName: "command"
                 ) {
                     Text(environment.hotKeys.combo.displayString)
@@ -366,7 +366,7 @@ private struct TryItStep: View {
                 }
 
                 if environment.settings.behavior.activationMode == .pushToTalk {
-                    Text("Tieni premuta la scorciatoia mentre parli, poi rilasciala.")
+                    Text("Hold the shortcut while speaking, then release it.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -375,8 +375,8 @@ private struct TryItStep: View {
                     Image(systemName: hasHeardSomething ? "checkmark.circle.fill" : "circle.dashed")
                         .foregroundStyle(hasHeardSomething ? Theme.Status.success : .secondary)
                     Text(hasHeardSomething
-                        ? "Ho sentito la tua voce. La risposta comparirà sotto il notch."
-                        : "In attesa della prima richiesta…")
+                        ? "Voice detected. The response will appear below the notch."
+                        : "Waiting for your first request…")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -387,14 +387,14 @@ private struct TryItStep: View {
                     .fill(Color.primary.opacity(0.05))
             )
 
-            SettingsCard(title: "Cosa guardare") {
-                BulletRow("Le barre rosse a sinistra del notch si muovono con la tua voce.")
-                BulletRow("A destra compare un anello mentre il modello pensa.")
-                BulletRow("La tendina sotto il notch resta finché non la scarti o la apri.")
-                BulletRow("Aprendola si legge tutto, con il codice e il Markdown resi bene.")
+            SettingsCard(title: "What to look for") {
+                BulletRow("The bars to the left of the notch react to your voice.")
+                BulletRow("A ring appears on the right while the model thinks.")
+                BulletRow("The panel stays below the notch until you dismiss or expand it.")
+                BulletRow("Expand it to read the full response, including formatted Markdown and code.")
             }
 
-            Button("Rivedi la scorciatoia nelle impostazioni") {
+            Button("Review the shortcut in settings") {
                 SettingsWindowController.shared.show(section: .shortcut)
             }
             .controlSize(.small)

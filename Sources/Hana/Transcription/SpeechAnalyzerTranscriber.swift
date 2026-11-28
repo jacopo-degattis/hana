@@ -41,13 +41,13 @@ final class SpeechAnalyzerTranscriber: TranscriptionService {
         var errorDescription: String? {
             switch self {
             case .notPrepared:
-                "Il motore di trascrizione non è pronto."
+                "The transcription engine is not ready."
             case .unavailable:
-                "La dettatura non è disponibile su questo Mac."
+                "Dictation is unavailable on this Mac."
             case .localeNotSupported(let locale):
                 "Non c'è un modello per \(locale.identifier)."
             case .noAudioFormat:
-                "Non riesco a preparare l'audio per la trascrizione."
+                "Could not prepare audio for transcription."
             }
         }
 
@@ -56,9 +56,9 @@ final class SpeechAnalyzerTranscriber: TranscriptionService {
             case .unavailable:
                 "Serve macOS 26 o successivo."
             case .localeNotSupported:
-                "Scegli un'altra lingua nella scheda Trascrizione delle impostazioni."
+                "Choose another language in Transcription settings."
             case .notPrepared, .noAudioFormat:
-                "Riprova: se continua, cambia lingua di trascrizione nelle impostazioni."
+                "Try again; if the problem persists, choose a different transcription language."
             }
         }
     }

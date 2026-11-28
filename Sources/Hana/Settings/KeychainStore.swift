@@ -54,12 +54,12 @@ struct KeychainStore: SecretStoring {
                 let message = SecCopyErrorMessageString(status, nil) as? String ?? "codice \(status)"
                 return "Portachiavi: \(message)"
             case .encodingFailed:
-                return "Non riesco a preparare il dato per il portachiavi."
+                return "Could not prepare the Keychain data."
             }
         }
 
         var recoverySuggestion: String? {
-            "Prova a togliere e rimettere la chiave API nella scheda Provider."
+            "Remove and re-enter the API key in Provider settings."
         }
     }
 

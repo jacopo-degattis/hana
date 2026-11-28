@@ -114,6 +114,6 @@ final class PreviewLLMClient: LLMClient {
     func listModels() async throws -> [String] { ["modello-di-prova"] }
 
     func probe() async -> ConnectionReport {
-        .success("Connessione riuscita", detail: "Provider di prova, senza rete.")
+        .success("Connection successful", detail: "Provider di prova, senza rete.")
     }
 }

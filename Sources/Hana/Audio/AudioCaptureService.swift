@@ -104,20 +104,20 @@ final class AudioCaptureService: AudioCapturing {
         var errorDescription: String? {
             switch self {
             case .noInputDevice:
-                "Non trovo un microfono."
+                "No microphone found."
             case .unsupportedFormat:
-                "Il microfono restituisce un formato audio che non so leggere."
+                "The microphone returned an unsupported audio format."
             case .converterUnavailable:
-                "Non riesco a convertire l'audio del microfono nel formato richiesto."
+                "Could not convert microphone audio to the required format."
             }
         }
 
         var recoverySuggestion: String? {
             switch self {
             case .noInputDevice:
-                "Collega un microfono o controlla la selezione in Impostazioni di Sistema > Audio."
+                "Connect a microphone or check System Settings > Sound."
             case .unsupportedFormat, .converterUnavailable:
-                "Prova a scegliere un altro dispositivo di ingresso in Impostazioni di Sistema > Audio."
+                "Choose another input device in System Settings > Sound."
             }
         }
     }

@@ -20,7 +20,7 @@ enum LaunchAtLogin {
         }
 
         var recoverySuggestion: String? {
-            "Puoi gestirlo a mano in Impostazioni di Sistema > Generali > Elementi login."
+            "You can manage this in System Settings > General > Login Items."
         }
     }
 

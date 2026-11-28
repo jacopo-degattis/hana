@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>it</string>
+	<string>en</string>
 	<key>CFBundleExecutable</key>
 	<string>Hana</string>
 	<key>CFBundleIdentifier</key>
@@ -31,9 +31,9 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Hana usa il microfono per ascoltare la tua richiesta e trascriverla sul Mac.</string>
+	<string>Hana uses the microphone to listen to your request and transcribe it on your Mac.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Hana trascrive la tua voce con il modello di dettatura locale di macOS: l'audio non lascia il tuo Mac.</string>
+	<string>Hana transcribes your voice using the local macOS dictation model. Audio stays on your Mac.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Hana</string>
 </dict>

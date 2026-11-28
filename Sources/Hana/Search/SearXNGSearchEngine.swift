@@ -67,7 +67,7 @@ final class SearXNGSearchEngine: SearchEngine {
 
         return Array((payload.results ?? []).prefix(limit).map { item in
             SearchResult(
-                title: item.title ?? "Senza titolo",
+                title: item.title ?? "Untitled",
                 url: item.url ?? "",
                 snippet: Self.condense(item.content)
             )
@@ -83,10 +83,10 @@ final class SearXNGSearchEngine: SearchEngine {
 
         let started = Date()
         do {
-            let results = try await search("notizie di oggi", limit: 3)
+            let results = try await search("today’s news", limit: 3)
             let latency = Date().timeIntervalSince(started)
             let detail = results.isEmpty
-                ? "Connessione riuscita, ma la ricerca di prova non ha dato risultati."
+                ? "Connected, but the test search returned no results."
                 : String(format: "Risposta in %.0f ms · %d risultati", latency * 1000, results.count)
             return .success("SearXNG raggiungibile", detail: detail, latency: latency, modelCount: results.count)
         } catch {

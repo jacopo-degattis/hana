@@ -7,7 +7,7 @@ final class OnboardingWindowController: SingleWindowController {
 
     static let shared = OnboardingWindowController()
 
-    override var title: String { "Benvenuta in Hana" }
+    override var title: String { "Welcome to Hana" }
     override var contentSize: NSSize { NSSize(width: 620, height: 520) }
     override var styleMask: NSWindow.StyleMask { [.titled, .closable] }
 

@@ -21,7 +21,7 @@ final class MenuBarController {
     var onQuit: (() -> Void)?
 
     /// Riga di stato in cima al menu, per esempio "Sto ascoltando…".
-    var statusText: () -> String = { "Pronta" }
+    var statusText: () -> String = { "Ready" }
     /// `true` mentre una sessione e' in corso: cambia l'icona e le voci abilitate.
     var isBusy: () -> Bool = { false }
 
@@ -72,7 +72,7 @@ final class MenuBarController {
                 let symbol = ["waveform", "waveform.badge.mic", "waveform"][self.activityFrame]
                 self.statusItem.button?.image = NSImage(
                     systemSymbolName: symbol,
-                    accessibilityDescription: "Hana sta lavorando"
+                    accessibilityDescription: "Hana is working"
                 )
             }
         }
@@ -120,13 +120,13 @@ final class MenuBarController {
 
         menu.addItem(.separator())
 
-        let newRequest = NSMenuItem(title: "Nuova richiesta", action: #selector(newRequest), keyEquivalent: "")
+        let newRequest = NSMenuItem(title: "New request", action: #selector(newRequest), keyEquivalent: "")
         newRequest.target = self
         newRequest.isEnabled = !isBusy()
         newRequest.image = NSImage(systemSymbolName: "mic", accessibilityDescription: nil)
         menu.addItem(newRequest)
 
-        let toggle = NSMenuItem(title: "Mostra o nascondi la tendina", action: #selector(toggleDrawer), keyEquivalent: "")
+        let toggle = NSMenuItem(title: "Show or hide panel", action: #selector(toggleDrawer), keyEquivalent: "")
         toggle.target = self
         toggle.image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: nil)
         menu.addItem(toggle)
@@ -138,19 +138,19 @@ final class MenuBarController {
         history.image = NSImage(systemSymbolName: "clock.arrow.circlepath", accessibilityDescription: nil)
         menu.addItem(history)
 
-        let onboarding = NSMenuItem(title: "Guida introduttiva…", action: #selector(showOnboarding), keyEquivalent: "")
+        let onboarding = NSMenuItem(title: "Introduction…", action: #selector(showOnboarding), keyEquivalent: "")
         onboarding.target = self
         onboarding.image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil)
         menu.addItem(onboarding)
 
-        let settingsItem = NSMenuItem(title: "Impostazioni…", action: #selector(openSettings), keyEquivalent: ",")
+        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
         settingsItem.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
         menu.addItem(settingsItem)
 
         menu.addItem(.separator())
 
-        let quit = NSMenuItem(title: "Esci da Hana", action: #selector(quit), keyEquivalent: "q")
+        let quit = NSMenuItem(title: "Quit Hana", action: #selector(quit), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
 

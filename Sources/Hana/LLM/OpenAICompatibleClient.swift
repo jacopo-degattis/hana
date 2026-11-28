@@ -193,10 +193,10 @@ final class OpenAICompatibleClient: LLMClient {
         let started = Date()
         do {
             if provider.isOpenCodeGo {
-                let request = LLMRequest(messages: [.user("Rispondi con OK.")], model: provider.model, maxTokens: 32)
+                let request = LLMRequest(messages: [.user("Reply with OK.")], model: provider.model, maxTokens: 32)
                 for try await _ in stream(request) {}
                 let latency = Date().timeIntervalSince(started)
-                return .success("Connessione riuscita", detail: String(format: "Il modello ha risposto in %.0f ms", latency * 1000), latency: latency, modelCount: nil)
+                return .success("Connection successful", detail: String(format: "The model responded in %.0f ms", latency * 1000), latency: latency, modelCount: nil)
             }
             let models = try await listModels()
             let latency = Date().timeIntervalSince(started)
@@ -207,15 +207,15 @@ final class OpenAICompatibleClient: LLMClient {
                 // modelli, o accettano nomi che non compaiono nell'elenco.
                 return ConnectionReport(
                     outcome: .warning,
-                    headline: "Connessione riuscita",
+                    headline: "Connection successful",
                     detail: detail + " · «\(provider.model)» non compare nell'elenco",
-                    suggestion: "Se il modello non risponde, scegline un altro dall'elenco.",
+                    suggestion: "If the model does not respond, choose another from the list.",
                     latency: latency,
                     modelCount: models.count
                 )
             }
 
-            return .success("Connessione riuscita", detail: detail, latency: latency, modelCount: models.count)
+            return .success("Connection successful", detail: detail, latency: latency, modelCount: models.count)
         } catch {
             return .failure(error)
         }

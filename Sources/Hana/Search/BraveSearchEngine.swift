@@ -63,7 +63,7 @@ final class BraveSearchEngine: SearchEngine {
             // Brave usa 429 anche quando il piano gratuito e' esaurito, non solo
             // per il ritmo: il messaggio lo dice.
             case 429: throw SearchError.rateLimited
-            case 422: throw SearchError.decoding(Self.validationMessage(from: data) ?? "parametri non validi")
+            case 422: throw SearchError.decoding(Self.validationMessage(from: data) ?? "invalid parameters")
             default: throw SearchError.serverError(http.statusCode)
             }
         }
@@ -77,7 +77,7 @@ final class BraveSearchEngine: SearchEngine {
 
         let results = (payload.web?.results ?? []).prefix(limit).map { item in
             SearchResult(
-                title: Self.clean(item.title) ?? "Senza titolo",
+                title: Self.clean(item.title) ?? "Untitled",
                 url: item.url ?? "",
                 snippet: Self.condense(item.description)
             )
@@ -95,18 +95,18 @@ final class BraveSearchEngine: SearchEngine {
 
         let started = Date()
         do {
-            let results = try await search("notizie di oggi", limit: 3)
+            let results = try await search("today’s news", limit: 3)
             let latency = Date().timeIntervalSince(started)
             let detail = results.isEmpty
-                ? "Connessione riuscita, ma la ricerca di prova non ha dato risultati."
+                ? "Connected, but the test search returned no results."
                 : String(format: "Risposta in %.0f ms · %d risultati", latency * 1000, results.count)
             return .success("Brave raggiungibile", detail: detail, latency: latency, modelCount: results.count)
         } catch SearchError.rateLimited {
             // Sul piano gratuito il limite mensile e' una condizione normale, non
             // un guasto: va detto in modo diverso.
             return .warning(
-                "Chiave valida, ma il piano gratuito ha esaurito le ricerche del mese.",
-                suggestion: "Si azzera all'inizio del mese successivo. Nel frattempo Hana risponde senza cercare."
+                "The key is valid, but the monthly free search limit has been reached.",
+                suggestion: "The limit resets next month. Until then, Hana responds without search."
             )
         } catch {
             return .failure(error)

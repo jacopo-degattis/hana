@@ -21,10 +21,10 @@ final class PermissionsService {
 
         var label: String {
             switch self {
-            case .notDetermined: "Da concedere"
-            case .granted: "Concesso"
-            case .denied: "Negato"
-            case .restricted: "Non disponibile"
+            case .notDetermined: "Not requested"
+            case .granted: "Granted"
+            case .denied: "Denied"
+            case .restricted: "Unavailable"
             }
         }
     }

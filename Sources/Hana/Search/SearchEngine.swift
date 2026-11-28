@@ -43,11 +43,11 @@ enum SearchEngineKind: String, Codable, CaseIterable, Sendable, Identifiable {
     var explanation: String {
         switch self {
         case .brave:
-            "Non c'è niente da installare: serve solo una chiave gratuita, e il piano copre circa 2.000 ricerche al mese."
+            "Requires a free API key and no installation."
         case .tavily:
-            "Pensato per i modelli: restituisce già il testo delle pagine, non solo i link. Serve una chiave."
+            "Returns page text as well as links. Requires an API key."
         case .searxng:
-            "Gira su un server tuo: nessuna chiave, nessun account, nessun costo. Restituisce titoli e frammenti."
+            "Runs on your own server without a key or account. Returns titles and snippets."
         }
     }
 
@@ -94,10 +94,10 @@ enum SearchError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .notConfigured: "Nessun motore di ricerca configurato."
-        case .missingKey: "Manca la chiave del motore di ricerca."
-        case .unauthorized: "La chiave del motore di ricerca non è stata accettata."
-        case .rateLimited: "Il motore di ricerca sta ricevendo troppe richieste."
+        case .notConfigured: "No search engine configured."
+        case .missingKey: "Search API key missing."
+        case .unauthorized: "The search API key was rejected."
+        case .rateLimited: "The search engine is receiving too many requests."
         case .serverError(let status): "Il motore di ricerca ha risposto con un errore (\(status))."
         case .network(let error): "Non riesco a raggiungere il motore di ricerca: \(error.localizedDescription)"
         case .noResults(let query): "Nessun risultato per «\(query)»."
@@ -108,26 +108,26 @@ enum SearchError: LocalizedError, Equatable {
     var recoverySuggestion: String? {
         switch self {
         case .notConfigured:
-            "Scegli un motore nella scheda Ricerca delle impostazioni."
+            "Choose an engine in Search settings."
         case .missingKey:
-            "Incolla la chiave nella scheda Ricerca."
+            "Enter your key in Search settings."
         case .unauthorized:
-            "Controlla la chiave: potrebbe essere scaduta o revocata."
+            "Check whether the key has expired or been revoked."
         case .rateLimited:
             "Aspetta qualche secondo e riprova, o passa a SearXNG."
         case .serverError:
-            "Di solito è temporaneo."
+            "This is usually temporary."
         case .network(let error):
             switch error.code {
             case .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed:
-                "Se è un SearXNG locale, controlla che sia in esecuzione e che l'indirizzo sia giusto."
+                "Check that SearXNG is running and the address is correct."
             default:
-                "Controlla la connessione e riprova."
+                "Check your connection and try again."
             }
         case .noResults:
-            "Il modello ha cercato qualcosa di troppo specifico: riprova riformulando."
+            "Try rephrasing the search."
         case .decoding:
-            "Se è un SearXNG, verifica che il formato JSON sia abilitato nel suo `settings.yml`."
+            "For SearXNG, enable JSON output in `settings.yml`."
         }
     }
 }

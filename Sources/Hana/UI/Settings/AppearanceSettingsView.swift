@@ -9,14 +9,14 @@ struct AppearanceSettingsView: View {
         @Bindable var settings = environment.settings
 
         SettingsPane(
-            title: "Aspetto",
-            subtitle: "Quanto spazio prende la tendina e quando sparisce da sola."
+            title: "Appearance",
+            subtitle: "Choose the panel size and when it closes."
         ) {
             preview
 
-            SettingsCard(title: "Dimensioni") {
+            SettingsCard(title: "Dimensions") {
                 SettingsRow(
-                    title: "Larghezza chiusa",
+                    title: "Collapsed width",
                     subtitle: String(format: "%.0f punti", settings.appearance.peekWidth)
                 ) {
                     Slider(value: $settings.appearance.peekWidth, in: 300...520, step: 10)
@@ -24,7 +24,7 @@ struct AppearanceSettingsView: View {
                 }
 
                 SettingsRow(
-                    title: "Larghezza aperta",
+                    title: "Expanded width",
                     subtitle: String(format: "%.0f punti", settings.appearance.expandedWidth)
                 ) {
                     Slider(value: $settings.appearance.expandedWidth, in: 420...800, step: 10)
@@ -32,7 +32,7 @@ struct AppearanceSettingsView: View {
                 }
 
                 SettingsRow(
-                    title: "Altezza massima da aperta",
+                    title: "Maximum expanded height",
                     subtitle: String(format: "%.0f punti", settings.appearance.maxExpandedHeight)
                 ) {
                     Slider(value: $settings.appearance.maxExpandedHeight, in: 300...800, step: 20)
@@ -40,8 +40,8 @@ struct AppearanceSettingsView: View {
                 }
 
                 SettingsRow(
-                    title: "Righe nella tendina chiusa",
-                    subtitle: "Oltre il limite il testo sfuma."
+                    title: "Lines in the collapsed panel",
+                    subtitle: "Text fades beyond this limit."
                 ) {
                     Stepper(value: $settings.appearance.peekLineLimit, in: 1...8) {
                         Text("\(settings.appearance.peekLineCount)")
@@ -52,24 +52,24 @@ struct AppearanceSettingsView: View {
             }
 
             SettingsCard(
-                title: "Comportamento",
-                footnote: "Per un aspetto più sobrio lascia disattivato l'allargamento: la tendina resta separata dal notch, senza coprire la barra dei menu."
+                title: "Behavior",
+                footnote: "Keep the panel separate from the notch and menu bar, or join them when expanded."
             ) {
-                Toggle("Unisci la tendina al notch quando la espandi", isOn: $settings.appearance.widenWingsOnExpand)
-                Toggle("Mostra un pallino quando Hana è inattiva", isOn: $settings.behavior.showIdleDot)
-                Toggle("Segui lo schermo dove sta il puntatore", isOn: $settings.appearance.followCursorScreen)
-                Toggle("Disegna il notch anche su schermi che non ce l'hanno", isOn: $settings.appearance.forceVirtualNotch)
+                Toggle("Join the panel to the notch when expanded", isOn: $settings.appearance.widenWingsOnExpand)
+                Toggle("Show a dot while Hana is idle", isOn: $settings.behavior.showIdleDot)
+                Toggle("Follow the display containing the pointer", isOn: $settings.appearance.followCursorScreen)
+                Toggle("Show a virtual notch on displays without one", isOn: $settings.appearance.forceVirtualNotch)
             }
 
             SettingsCard(
-                title: "Chiusura automatica",
-                footnote: "Disattivata, la tendina resta finché non la scarti o la apri."
+                title: "Auto-dismiss",
+                footnote: "When disabled, the panel stays until you dismiss or open it."
             ) {
-                Toggle("Scarta da sola dopo un po'", isOn: $settings.appearance.autoDismissEnabled)
+                Toggle("Dismiss automatically", isOn: $settings.appearance.autoDismissEnabled)
 
                 if settings.appearance.autoDismissEnabled {
                     SettingsRow(
-                        title: "Dopo",
+                        title: "After",
                         subtitle: String(format: "%.0f secondi", settings.appearance.autoDismissDelay)
                     ) {
                         Slider(value: $settings.appearance.autoDismissDelay, in: 4...60, step: 1)
@@ -86,7 +86,7 @@ struct AppearanceSettingsView: View {
         @Bindable var settings = environment.settings
 
         return VStack(alignment: .leading, spacing: 8) {
-            Text("Anteprima · tendina compatta")
+            Text("Preview · compact panel")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
 
@@ -123,7 +123,7 @@ struct AppearanceSettingsView: View {
                         Image(systemName: "checkmark")
                             .font(.system(size: 10, weight: .medium))
                             .foregroundStyle(Theme.Status.success)
-                        Text("Risposta pronta")
+                        Text("Response ready")
                             .font(Theme.Font.overlayTitle(11))
                             .foregroundStyle(Theme.Notch.textPrimary)
                         Spacer()
@@ -138,7 +138,7 @@ struct AppearanceSettingsView: View {
                         .frame(height: 0.5)
                         .padding(.bottom, 9)
 
-                    Text("Ecco come apparirà una risposta: leggibile, discreta e senza bordi marcati.")
+                    Text("This is how a response will appear in the panel.")
                         .font(Theme.Font.overlayBody(11))
                         .foregroundStyle(Theme.Notch.textPrimary)
                         .lineLimit(settings.appearance.peekLineLimit)
